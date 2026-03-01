@@ -18,7 +18,14 @@ import type {
   SessionGetRequest,
   TimerStartRequest,
   TimerTickPayload,
-  TimerCompletePayload
+  TimerCompletePayload,
+  TimerAddTimeRequest,
+  VoiceSpeakRequest,
+  VoiceStartRemindersRequest,
+  VoiceUpdateReminderContextRequest,
+  VoiceSttStatePayload,
+  VoiceTtsStatePayload,
+  VoiceCommand
 } from '../shared/ipc'
 
 export interface TrollieAPI {
@@ -42,8 +49,21 @@ export interface TrollieAPI {
     pause(): Promise<IpcResult<void>>
     resume(): Promise<IpcResult<void>>
     stop(): Promise<IpcResult<void>>
+    addTime(req: TimerAddTimeRequest): Promise<IpcResult<void>>
     onTick(cb: (payload: TimerTickPayload) => void): () => void
     onComplete(cb: (payload: TimerCompletePayload) => void): () => void
+  }
+  voice: {
+    speak(req: VoiceSpeakRequest): Promise<IpcResult<void>>
+    stopSpeaking(): Promise<IpcResult<void>>
+    startListening(): Promise<IpcResult<void>>
+    abortListening(): Promise<IpcResult<void>>
+    startReminders(req: VoiceStartRemindersRequest): Promise<IpcResult<void>>
+    stopReminders(): Promise<IpcResult<void>>
+    updateReminderContext(req: VoiceUpdateReminderContextRequest): Promise<IpcResult<void>>
+    onSttState(cb: (payload: VoiceSttStatePayload) => void): () => void
+    onTtsState(cb: (payload: VoiceTtsStatePayload) => void): () => void
+    onCommandRecognized(cb: (command: VoiceCommand) => void): () => void
   }
 }
 

@@ -1,13 +1,23 @@
-import { app, shell, BrowserWindow, ipcMain, nativeTheme } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, nativeTheme, globalShortcut } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { DatabaseService } from './services/database.service'
 import { TimerService } from './services/timer.service'
 import { registerDbHandlers } from './ipc/db.handlers'
 import { registerTimerHandlers } from './ipc/timer.handlers'
+import { VoiceService } from './services/voice.service'
+import { SayTtsProvider } from './voice/say-tts.provider'
+import { WhisperSttProvider } from './voice/whisper-stt.provider'
+import { registerVoiceHandlers } from './ipc/voice.handlers'
 
 let db: DatabaseService
 const timer = new TimerService()
+const ttsProvider = new SayTtsProvider()
+const sttProvider = new WhisperSttProvider(
+  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'whisper-cli'),
+  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'ggml-tiny.en.bin')
+)
+const voice = new VoiceService(ttsProvider, sttProvider)
 
 function createWindow(): void {
   nativeTheme.themeSource = 'dark'
@@ -25,6 +35,7 @@ function createWindow(): void {
   })
 
   timer.setWindow(mainWindow)
+  voice.setWindow(mainWindow)
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
@@ -53,6 +64,7 @@ app.whenReady().then(() => {
   ipcMain.handle('ping', () => 'pong')
   registerDbHandlers(db)
   registerTimerHandlers(timer)
+  registerVoiceHandlers(voice)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -60,12 +72,19 @@ app.whenReady().then(() => {
 
   createWindow()
 
+  // Push-to-talk: Control+Space toggles voice listening
+  globalShortcut.register('Control+Space', () => {
+    voice.startListening()
+  })
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
 
 app.on('before-quit', () => {
+  voice.destroy()
+  globalShortcut.unregisterAll()
   db?.close()
 })
 

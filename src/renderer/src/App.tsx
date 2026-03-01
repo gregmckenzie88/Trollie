@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import type { Track, Task, Soundscape } from '../../shared/ipc'
 import { TrackSidebar } from './components/TrackSidebar'
 import { TaskList } from './components/TaskList'
 import { PlaybackControls } from './components/PlaybackControls'
 import { Button } from './components/ui/button'
 import { usePlayback } from './hooks/usePlayback'
+import { useVoice, type VoiceCallbacks } from './hooks/useVoice'
+import { VoiceStatusBar } from './components/VoiceStatusBar'
 
 function App(): React.JSX.Element {
   const [tracks, setTracks] = useState<Track[]>([])
@@ -12,6 +14,76 @@ function App(): React.JSX.Element {
   const [tasks, setTasks] = useState<Task[]>([])
 
   const { state: playback, controls, isLocked } = usePlayback(tasks, selectedTrackId)
+
+  // ─── Voice integration ───────────────────────────────────────────────────
+
+  const voiceCallbacks = useMemo<VoiceCallbacks>(
+    () => ({
+      onNextTask: controls.skipToNext,
+      onPause: controls.pause,
+      onResume: controls.resume,
+      onAddTime: controls.addTime
+    }),
+    [controls]
+  )
+
+  const { voiceState, startListening } = useVoice(voiceCallbacks)
+
+  // Announce task start and manage reminders
+  const prevTaskIndex = useRef<number>(-1)
+  useEffect(() => {
+    if (playback.status !== 'playing') return
+    const task = tasks[playback.currentTaskIndex]
+    if (!task) return
+    if (playback.currentTaskIndex === prevTaskIndex.current) return
+    prevTaskIndex.current = playback.currentTaskIndex
+    window.api.voice.speak({ text: `Starting ${task.name}.` })
+    window.api.voice.startReminders({ taskName: task.name, remainingSec: task.durationSec })
+  }, [playback.currentTaskIndex, playback.status, tasks])
+
+  // Keep reminder context current (update every 30 seconds to avoid IPC spam)
+  useEffect(() => {
+    if (playback.status !== 'playing') return
+    if (playback.remainingSec % 30 !== 0) return
+    const task = tasks[playback.currentTaskIndex]
+    if (!task) return
+    window.api.voice.updateReminderContext({
+      taskName: task.name,
+      remainingSec: playback.remainingSec
+    })
+  }, [playback.remainingSec, playback.status, playback.currentTaskIndex, tasks])
+
+  // Announce buffer transition
+  useEffect(() => {
+    if (playback.status !== 'buffering') return
+    const nextIndex = playback.currentTaskIndex + 1
+    const nextTask = tasks[nextIndex]
+    if (nextTask) {
+      window.api.voice.speak({ text: `Next up: ${nextTask.name}.` })
+    }
+    window.api.voice.stopReminders()
+  }, [playback.status, playback.currentTaskIndex, tasks])
+
+  // Manage reminders on playback state changes
+  const prevStatus = useRef(playback.status)
+  useEffect(() => {
+    const wasPlaying = prevStatus.current === 'paused' && playback.status === 'playing'
+    prevStatus.current = playback.status
+
+    if (playback.status === 'idle' || playback.status === 'completed') {
+      window.api.voice.stopReminders()
+      window.api.voice.stopSpeaking()
+      prevTaskIndex.current = -1
+    } else if (playback.status === 'paused') {
+      window.api.voice.stopReminders()
+    } else if (wasPlaying) {
+      // Restart reminders when resuming from paused
+      const task = tasks[playback.currentTaskIndex]
+      if (task) {
+        window.api.voice.startReminders({ taskName: task.name, remainingSec: playback.remainingSec })
+      }
+    }
+  }, [playback.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load tracks on mount
   useEffect(() => {
@@ -153,6 +225,12 @@ function App(): React.JSX.Element {
                 onReorder={handleReorder}
               />
             </div>
+
+            <VoiceStatusBar
+              voiceState={voiceState}
+              isPlaybackActive={isActive}
+              onStartListening={startListening}
+            />
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">

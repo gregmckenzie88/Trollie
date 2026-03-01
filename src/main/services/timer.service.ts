@@ -40,6 +40,20 @@ export class TimerService {
     this.durationSec = 0
   }
 
+  addTime(seconds: number): void {
+    if (this.state === 'idle') return
+    this.durationSec += seconds
+    // Push an immediate tick so the UI reflects the new time
+    if (this.window && !this.window.isDestroyed()) {
+      const payload: TimerTickPayload = {
+        elapsedSec: this.elapsedSec,
+        remainingSec: this.durationSec - this.elapsedSec,
+        durationSec: this.durationSec
+      }
+      this.window.webContents.send(TIMER_CHANNELS.TICK, payload)
+    }
+  }
+
   private tick(): void {
     if (!this.window || this.window.isDestroyed()) {
       this.stop()

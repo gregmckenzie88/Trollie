@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import { DB_CHANNELS, TIMER_CHANNELS } from '../shared/ipc'
+import { DB_CHANNELS, TIMER_CHANNELS, VOICE_CHANNELS } from '../shared/ipc'
 import type {
   IpcResult,
   Track,
@@ -20,7 +20,14 @@ import type {
   SessionGetRequest,
   TimerStartRequest,
   TimerTickPayload,
-  TimerCompletePayload
+  TimerCompletePayload,
+  TimerAddTimeRequest,
+  VoiceSpeakRequest,
+  VoiceStartRemindersRequest,
+  VoiceUpdateReminderContextRequest,
+  VoiceSttStatePayload,
+  VoiceTtsStatePayload,
+  VoiceCommand
 } from '../shared/ipc'
 
 const api = {
@@ -60,6 +67,8 @@ const api = {
     pause: (): Promise<IpcResult<void>> => ipcRenderer.invoke(TIMER_CHANNELS.PAUSE),
     resume: (): Promise<IpcResult<void>> => ipcRenderer.invoke(TIMER_CHANNELS.RESUME),
     stop: (): Promise<IpcResult<void>> => ipcRenderer.invoke(TIMER_CHANNELS.STOP),
+    addTime: (req: TimerAddTimeRequest): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(TIMER_CHANNELS.ADD_TIME, req),
     onTick: (cb: (payload: TimerTickPayload) => void): (() => void) => {
       const handler = (_: Electron.IpcRendererEvent, p: TimerTickPayload): void => cb(p)
       ipcRenderer.on(TIMER_CHANNELS.TICK, handler)
@@ -69,6 +78,38 @@ const api = {
       const handler = (_: Electron.IpcRendererEvent, p: TimerCompletePayload): void => cb(p)
       ipcRenderer.on(TIMER_CHANNELS.COMPLETE, handler)
       return () => ipcRenderer.removeListener(TIMER_CHANNELS.COMPLETE, handler)
+    }
+  },
+
+  voice: {
+    speak: (req: VoiceSpeakRequest): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.SPEAK, req),
+    stopSpeaking: (): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.STOP_SPEAKING),
+    startListening: (): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.START_LISTENING),
+    abortListening: (): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.ABORT_LISTENING),
+    startReminders: (req: VoiceStartRemindersRequest): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.START_REMINDERS, req),
+    stopReminders: (): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.STOP_REMINDERS),
+    updateReminderContext: (req: VoiceUpdateReminderContextRequest): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(VOICE_CHANNELS.UPDATE_REMINDER_CONTEXT, req),
+    onSttState: (cb: (payload: VoiceSttStatePayload) => void): (() => void) => {
+      const handler = (_: Electron.IpcRendererEvent, p: VoiceSttStatePayload): void => cb(p)
+      ipcRenderer.on(VOICE_CHANNELS.STT_STATE, handler)
+      return () => ipcRenderer.removeListener(VOICE_CHANNELS.STT_STATE, handler)
+    },
+    onTtsState: (cb: (payload: VoiceTtsStatePayload) => void): (() => void) => {
+      const handler = (_: Electron.IpcRendererEvent, p: VoiceTtsStatePayload): void => cb(p)
+      ipcRenderer.on(VOICE_CHANNELS.TTS_STATE, handler)
+      return () => ipcRenderer.removeListener(VOICE_CHANNELS.TTS_STATE, handler)
+    },
+    onCommandRecognized: (cb: (command: VoiceCommand) => void): (() => void) => {
+      const handler = (_: Electron.IpcRendererEvent, cmd: VoiceCommand): void => cb(cmd)
+      ipcRenderer.on(VOICE_CHANNELS.COMMAND_RECOGNIZED, handler)
+      return () => ipcRenderer.removeListener(VOICE_CHANNELS.COMMAND_RECOGNIZED, handler)
     }
   }
 }

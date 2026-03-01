@@ -20,6 +20,7 @@ export interface PlaybackControls {
   resume: () => void
   stop: () => void
   skipToNext: () => void
+  addTime: (seconds: number) => void
 }
 
 export interface UsePlaybackReturn {
@@ -250,11 +251,15 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     executeBufferTransition()
   }, [executeBufferTransition])
 
+  const addTime = useCallback((seconds: number): void => {
+    window.api.timer.addTime({ seconds })
+  }, [])
+
   // ─── Return ─────────────────────────────────────────────────────────────
 
   const isLocked = state.status !== 'idle' && state.status !== 'completed'
 
-  const controls: PlaybackControls = { start, pause, resume, stop: stopPlayback, skipToNext }
+  const controls: PlaybackControls = { start, pause, resume, stop: stopPlayback, skipToNext, addTime }
 
   return { state, controls, isLocked }
 }

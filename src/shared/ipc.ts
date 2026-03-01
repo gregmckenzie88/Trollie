@@ -25,6 +25,7 @@ export const TIMER_CHANNELS = {
   PAUSE: 'timer:pause',
   RESUME: 'timer:resume',
   STOP: 'timer:stop',
+  ADD_TIME: 'timer:addTime',
   TICK: 'timer:tick',
   COMPLETE: 'timer:complete'
 } as const
@@ -161,4 +162,65 @@ export interface TimerTickPayload {
 
 export interface TimerCompletePayload {
   elapsedSec: number
+}
+
+// ─── Voice IPC Channels ──────────────────────────────────────────────────────
+
+export const VOICE_CHANNELS = {
+  // Renderer → Main (invoke/handle)
+  SPEAK: 'voice:speak',
+  STOP_SPEAKING: 'voice:stopSpeaking',
+  START_LISTENING: 'voice:startListening',
+  ABORT_LISTENING: 'voice:abortListening',
+  START_REMINDERS: 'voice:startReminders',
+  STOP_REMINDERS: 'voice:stopReminders',
+  UPDATE_REMINDER_CONTEXT: 'voice:updateReminderContext',
+
+  // Main → Renderer (push via webContents.send)
+  STT_STATE: 'voice:sttState',
+  TTS_STATE: 'voice:ttsState',
+  COMMAND_RECOGNIZED: 'voice:commandRecognized'
+} as const
+
+// ─── Voice Domain Types ──────────────────────────────────────────────────────
+
+export type SttState = 'idle' | 'listening' | 'transcribing'
+export type TtsState = 'idle' | 'speaking'
+
+export type VoiceCommand =
+  | { type: 'next-task' }
+  | { type: 'pause' }
+  | { type: 'resume' }
+  | { type: 'add-time'; seconds: number }
+
+// ─── Voice Push Event Payloads ───────────────────────────────────────────────
+
+export interface VoiceSttStatePayload {
+  state: SttState
+}
+
+export interface VoiceTtsStatePayload {
+  state: TtsState
+}
+
+// ─── Voice Request Types ─────────────────────────────────────────────────────
+
+export interface VoiceSpeakRequest {
+  text: string
+}
+
+export interface VoiceStartRemindersRequest {
+  taskName: string
+  remainingSec: number
+}
+
+export interface VoiceUpdateReminderContextRequest {
+  taskName: string
+  remainingSec: number
+}
+
+// ─── Timer Addition ──────────────────────────────────────────────────────────
+
+export interface TimerAddTimeRequest {
+  seconds: number
 }

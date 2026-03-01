@@ -6,6 +6,7 @@ export class AudioEngine {
   private ctx: AudioContext | null = null
   private gainNode: GainNode | null = null
   private currentInstance: SoundscapeInstance | null = null
+  private preDuckLevel = 0.7
 
   private ensureContext(): AudioContext {
     if (!this.ctx || this.ctx.state === 'closed') {
@@ -71,6 +72,21 @@ export class AudioEngine {
     if (this.gainNode && this.ctx && this.ctx.state !== 'closed') {
       this.gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, level)), this.ctx.currentTime, 0.1)
     }
+  }
+
+  duck(targetLevel: number, rampSec: number): void {
+    if (!this.gainNode || !this.ctx) return
+    this.preDuckLevel = this.gainNode.gain.value
+    this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
+    this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, this.ctx.currentTime)
+    this.gainNode.gain.linearRampToValueAtTime(targetLevel, this.ctx.currentTime + rampSec)
+  }
+
+  unduck(rampSec: number): void {
+    if (!this.gainNode || !this.ctx) return
+    this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
+    this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, this.ctx.currentTime)
+    this.gainNode.gain.linearRampToValueAtTime(this.preDuckLevel, this.ctx.currentTime + rampSec)
   }
 
   playTone(freq = 440, durationSec = 2): void {
