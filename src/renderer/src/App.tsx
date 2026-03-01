@@ -1,57 +1,148 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import type { Track, Task, Soundscape } from '../../shared/ipc'
+import { TrackSidebar } from './components/TrackSidebar'
+import { TaskList } from './components/TaskList'
+import { Button } from './components/ui/button'
 
 function App(): React.JSX.Element {
-  const [response, setResponse] = useState<string>('')
+  const [tracks, setTracks] = useState<Track[]>([])
+  const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
+  const [tasks, setTasks] = useState<Task[]>([])
 
-  const handlePing = async (): Promise<void> => {
-    const result = await window.electron.ipcRenderer.invoke('ping')
-    setResponse(result as string)
+  // Load tracks on mount
+  useEffect(() => {
+    window.api.db.getAllTracks().then((res) => {
+      if (res.ok && res.data) {
+        setTracks(res.data)
+        if (res.data.length > 0) setSelectedTrackId(res.data[0].id)
+      }
+    })
+  }, [])
+
+  // Load tasks when selected track changes
+  useEffect(() => {
+    if (selectedTrackId === null) {
+      setTasks([])
+      return
+    }
+    window.api.db.getTasksByTrack({ trackId: selectedTrackId }).then((res) => {
+      if (res.ok && res.data) {
+        setTasks(res.data)
+      } else {
+        setTasks([])
+      }
+    })
+  }, [selectedTrackId])
+
+  // ─── Track handlers ────────────────────────────────────────────────────────
+
+  const handleCreateTrack = async (): Promise<void> => {
+    const res = await window.api.db.createTrack({ name: 'New Track' })
+    if (!res.ok || !res.data) return
+    setTracks((prev) => [res.data!, ...prev])
+    setSelectedTrackId(res.data.id)
   }
 
-  return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        backgroundColor: '#09090b',
-        color: '#fafafa',
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        gap: '24px'
-      }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-        <h1 style={{ fontSize: '48px', fontWeight: '700', margin: 0, letterSpacing: '-1px' }}>
-          Trollie
-        </h1>
-        <p style={{ fontSize: '16px', color: '#a1a1aa', margin: 0 }}>Audio-guided focus sessions</p>
-      </div>
+  const handleRenameTrack = async (id: number, name: string): Promise<void> => {
+    setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, name } : t)))
+    await window.api.db.updateTrack({ id, name })
+  }
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-        <button
-          onClick={handlePing}
-          style={{
-            padding: '10px 24px',
-            backgroundColor: '#27272a',
-            color: '#fafafa',
-            border: '1px solid #3f3f46',
-            borderRadius: '8px',
-            fontSize: '14px',
-            cursor: 'pointer'
-          }}
-        >
-          Send IPC ping
-        </button>
-        {response && (
-          <p style={{ fontSize: '14px', color: '#4ade80', margin: 0 }}>
-            Main process replied: <strong>{response}</strong>
-          </p>
+  const handleDeleteTrack = async (id: number): Promise<void> => {
+    await window.api.db.deleteTrack({ id })
+    setTracks((prev) => prev.filter((t) => t.id !== id))
+    setSelectedTrackId((current) => {
+      if (current !== id) return current
+      const remaining = tracks.filter((t) => t.id !== id)
+      return remaining.length > 0 ? remaining[0].id : null
+    })
+  }
+
+  // ─── Task handlers ─────────────────────────────────────────────────────────
+
+  const handleAddTask = async (): Promise<void> => {
+    if (selectedTrackId === null) return
+    const res = await window.api.db.createTask({
+      trackId: selectedTrackId,
+      name: 'New Task',
+      durationSec: 1500,
+      soundscape: 'none'
+    })
+    if (!res.ok || !res.data) return
+    setTasks((prev) => [...prev, res.data!])
+  }
+
+  const handleUpdateTask = async (
+    id: number,
+    patch: { name?: string; durationSec?: number; soundscape?: Soundscape }
+  ): Promise<void> => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)))
+    await window.api.db.updateTask({ id, ...patch })
+  }
+
+  const handleDeleteTask = async (id: number): Promise<void> => {
+    await window.api.db.deleteTask({ id })
+    setTasks((prev) => prev.filter((t) => t.id !== id))
+  }
+
+  const handleReorder = async (orderedIds: number[]): Promise<void> => {
+    if (selectedTrackId === null) return
+    setTasks((prev) => {
+      const map = new Map(prev.map((t) => [t.id, t]))
+      return orderedIds.map((id) => map.get(id)!).filter(Boolean)
+    })
+    await window.api.db.reorderTasks({ trackId: selectedTrackId, orderedIds })
+  }
+
+  // ─── Render ────────────────────────────────────────────────────────────────
+
+  const selectedTrack = tracks.find((t) => t.id === selectedTrackId) ?? null
+
+  return (
+    <div className="flex h-full">
+      <TrackSidebar
+        tracks={tracks}
+        selectedTrackId={selectedTrackId}
+        onSelect={setSelectedTrackId}
+        onCreate={handleCreateTrack}
+        onRename={handleRenameTrack}
+        onDelete={handleDeleteTrack}
+      />
+
+      <div className="flex flex-col flex-1 min-w-0">
+        {selectedTrack ? (
+          <>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
+              <div>
+                <h1 className="text-lg font-semibold">{selectedTrack.name}</h1>
+                <p className="text-xs text-muted-foreground">
+                  {tasks.length} task{tasks.length !== 1 ? 's' : ''}
+                </p>
+              </div>
+              <Button disabled>
+                Start Track
+              </Button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              <TaskList
+                tasks={tasks}
+                onAdd={handleAddTask}
+                onUpdate={handleUpdateTask}
+                onDelete={handleDeleteTask}
+                onReorder={handleReorder}
+              />
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+            <p className="text-sm">No track selected</p>
+            <Button variant="ghost" onClick={handleCreateTrack}>
+              Create your first track
+            </Button>
+          </div>
         )}
       </div>
-
-      <p style={{ fontSize: '12px', color: '#52525b', margin: 0 }}>Phase 0 — Bootstrap</p>
     </div>
   )
 }
