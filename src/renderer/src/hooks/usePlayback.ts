@@ -255,6 +255,12 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     window.api.timer.addTime({ seconds })
   }, [])
 
+  // ─── Notify main process of status changes (for overlay glow) ──────────
+
+  useEffect(() => {
+    window.api.overlay.reportStatus({ status: state.status })
+  }, [state.status])
+
   // ─── Return ─────────────────────────────────────────────────────────────
 
   const isLocked = state.status !== 'idle' && state.status !== 'completed'

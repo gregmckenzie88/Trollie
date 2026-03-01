@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain, nativeTheme, globalShortcut } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, nativeTheme, globalShortcut, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { DatabaseService } from './services/database.service'
@@ -9,6 +9,8 @@ import { VoiceService } from './services/voice.service'
 import { SayTtsProvider } from './voice/say-tts.provider'
 import { WhisperSttProvider } from './voice/whisper-stt.provider'
 import { registerVoiceHandlers } from './ipc/voice.handlers'
+import { OverlayService } from './services/overlay.service'
+import { registerOverlayHandlers } from './ipc/overlay.handlers'
 
 let db: DatabaseService
 const timer = new TimerService()
@@ -18,6 +20,7 @@ const sttProvider = new WhisperSttProvider(
   join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'ggml-tiny.en.bin')
 )
 const voice = new VoiceService(ttsProvider, sttProvider)
+const overlay = new OverlayService()
 
 function createWindow(): void {
   nativeTheme.themeSource = 'dark'
@@ -65,12 +68,16 @@ app.whenReady().then(() => {
   registerDbHandlers(db)
   registerTimerHandlers(timer)
   registerVoiceHandlers(voice)
+  registerOverlayHandlers(overlay)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
 
   createWindow()
+  overlay.create()
+
+  screen.on('display-metrics-changed', () => overlay.repositionToDisplay())
 
   // Push-to-talk: Control+Space toggles voice listening
   globalShortcut.register('Control+Space', () => {
@@ -84,6 +91,7 @@ app.whenReady().then(() => {
 
 app.on('before-quit', () => {
   voice.destroy()
+  overlay.destroy()
   globalShortcut.unregisterAll()
   db?.close()
 })

@@ -25,7 +25,9 @@ import type {
   VoiceUpdateReminderContextRequest,
   VoiceSttStatePayload,
   VoiceTtsStatePayload,
-  VoiceCommand
+  VoiceCommand,
+  OverlayReportStatusRequest,
+  OverlayVisibilityPayload
 } from '../shared/ipc'
 
 export interface TrollieAPI {
@@ -65,11 +67,19 @@ export interface TrollieAPI {
     onTtsState(cb: (payload: VoiceTtsStatePayload) => void): () => void
     onCommandRecognized(cb: (command: VoiceCommand) => void): () => void
   }
+  overlay: {
+    reportStatus(req: OverlayReportStatusRequest): Promise<IpcResult<void>>
+  }
+}
+
+export interface OverlayAPI {
+  onVisibilityChange(cb: (payload: OverlayVisibilityPayload) => void): () => void
 }
 
 declare global {
   interface Window {
     electron: ElectronAPI
     api: TrollieAPI
+    overlayApi: OverlayAPI
   }
 }

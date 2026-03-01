@@ -224,3 +224,22 @@ export interface VoiceUpdateReminderContextRequest {
 export interface TimerAddTimeRequest {
   seconds: number
 }
+
+// ─── Overlay IPC Channels ────────────────────────────────────────────────────
+
+export const OVERLAY_CHANNELS = {
+  // Main → Overlay renderer (push via webContents.send)
+  SET_VISIBILITY: 'overlay:setVisibility',
+  // Renderer → Main (invoke/handle)
+  REPORT_STATUS: 'overlay:reportStatus'
+} as const
+
+// ─── Overlay Payload Types ───────────────────────────────────────────────────
+
+export interface OverlayVisibilityPayload {
+  visible: boolean
+}
+
+export interface OverlayReportStatusRequest {
+  status: 'idle' | 'playing' | 'paused' | 'buffering' | 'completed'
+}

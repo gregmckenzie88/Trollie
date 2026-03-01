@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import { DB_CHANNELS, TIMER_CHANNELS, VOICE_CHANNELS } from '../shared/ipc'
+import { DB_CHANNELS, TIMER_CHANNELS, VOICE_CHANNELS, OVERLAY_CHANNELS } from '../shared/ipc'
 import type {
   IpcResult,
   Track,
@@ -27,7 +27,8 @@ import type {
   VoiceUpdateReminderContextRequest,
   VoiceSttStatePayload,
   VoiceTtsStatePayload,
-  VoiceCommand
+  VoiceCommand,
+  OverlayReportStatusRequest
 } from '../shared/ipc'
 
 const api = {
@@ -111,6 +112,11 @@ const api = {
       ipcRenderer.on(VOICE_CHANNELS.COMMAND_RECOGNIZED, handler)
       return () => ipcRenderer.removeListener(VOICE_CHANNELS.COMMAND_RECOGNIZED, handler)
     }
+  },
+
+  overlay: {
+    reportStatus: (req: OverlayReportStatusRequest): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(OVERLAY_CHANNELS.REPORT_STATUS, req)
   }
 }
 
