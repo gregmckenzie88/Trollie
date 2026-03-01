@@ -2,12 +2,16 @@ import { useState, useEffect } from 'react'
 import type { Track, Task, Soundscape } from '../../shared/ipc'
 import { TrackSidebar } from './components/TrackSidebar'
 import { TaskList } from './components/TaskList'
+import { PlaybackControls } from './components/PlaybackControls'
 import { Button } from './components/ui/button'
+import { usePlayback } from './hooks/usePlayback'
 
 function App(): React.JSX.Element {
   const [tracks, setTracks] = useState<Track[]>([])
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [tasks, setTasks] = useState<Task[]>([])
+
+  const { state: playback, controls, isLocked } = usePlayback(tasks, selectedTrackId)
 
   // Load tracks on mount
   useEffect(() => {
@@ -50,12 +54,19 @@ function App(): React.JSX.Element {
 
   const handleDeleteTrack = async (id: number): Promise<void> => {
     await window.api.db.deleteTrack({ id })
-    setTracks((prev) => prev.filter((t) => t.id !== id))
-    setSelectedTrackId((current) => {
-      if (current !== id) return current
-      const remaining = tracks.filter((t) => t.id !== id)
-      return remaining.length > 0 ? remaining[0].id : null
+    setTracks((prev) => {
+      const remaining = prev.filter((t) => t.id !== id)
+      setSelectedTrackId((current) => {
+        if (current !== id) return current
+        return remaining.length > 0 ? remaining[0].id : null
+      })
+      return remaining
     })
+  }
+
+  const handleSelectTrack = (id: number): void => {
+    // usePlayback auto-stops when trackId changes
+    setSelectedTrackId(id)
   }
 
   // ─── Task handlers ─────────────────────────────────────────────────────────
@@ -97,13 +108,16 @@ function App(): React.JSX.Element {
   // ─── Render ────────────────────────────────────────────────────────────────
 
   const selectedTrack = tracks.find((t) => t.id === selectedTrackId) ?? null
+  const currentTask = tasks[playback.currentTaskIndex] ?? null
+  const isActive =
+    playback.status === 'playing' || playback.status === 'paused' || playback.status === 'buffering'
 
   return (
     <div className="flex h-full">
       <TrackSidebar
         tracks={tracks}
         selectedTrackId={selectedTrackId}
-        onSelect={setSelectedTrackId}
+        onSelect={handleSelectTrack}
         onCreate={handleCreateTrack}
         onRename={handleRenameTrack}
         onDelete={handleDeleteTrack}
@@ -119,14 +133,20 @@ function App(): React.JSX.Element {
                   {tasks.length} task{tasks.length !== 1 ? 's' : ''}
                 </p>
               </div>
-              <Button disabled>
-                Start Track
-              </Button>
+              <PlaybackControls
+                status={playback.status}
+                remainingSec={playback.remainingSec}
+                currentTaskName={currentTask?.name ?? ''}
+                controls={controls}
+                disabled={tasks.length === 0}
+              />
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               <TaskList
                 tasks={tasks}
+                isLocked={isLocked}
+                activeTaskIndex={isActive ? playback.currentTaskIndex : null}
                 onAdd={handleAddTask}
                 onUpdate={handleUpdateTask}
                 onDelete={handleDeleteTask}

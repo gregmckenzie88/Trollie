@@ -1,20 +1,76 @@
 import type { Soundscape } from '../../../shared/ipc'
+import type { SoundscapeInstance } from './soundscapes/types'
+import { getSoundscapeFactory } from './soundscapes/factory'
 
 export class AudioEngine {
   private ctx: AudioContext | null = null
   private gainNode: GainNode | null = null
-  private sourceNode: OscillatorNode | null = null
+  private currentInstance: SoundscapeInstance | null = null
 
   private ensureContext(): AudioContext {
     if (!this.ctx || this.ctx.state === 'closed') {
       this.ctx = new AudioContext()
       this.gainNode = this.ctx.createGain()
+      this.gainNode.gain.value = 0.7
       this.gainNode.connect(this.ctx.destination)
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume()
     }
     return this.ctx
+  }
+
+  play(soundscape: Soundscape = 'none'): void {
+    const ctx = this.ensureContext()
+    this.stopCurrentInstance()
+
+    const factory = getSoundscapeFactory(soundscape)
+    if (!factory) return
+
+    this.gainNode!.gain.cancelScheduledValues(ctx.currentTime)
+    this.gainNode!.gain.setValueAtTime(0.7, ctx.currentTime)
+    this.currentInstance = factory(ctx, this.gainNode!)
+    this.currentInstance.start()
+  }
+
+  fadeOut(durationSec: number): void {
+    if (!this.gainNode || !this.ctx) return
+    this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
+    this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, this.ctx.currentTime)
+    this.gainNode.gain.linearRampToValueAtTime(0, this.ctx.currentTime + durationSec)
+  }
+
+  fadeIn(durationSec: number, targetLevel = 0.7): void {
+    if (!this.gainNode || !this.ctx) return
+    this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
+    this.gainNode.gain.setValueAtTime(0, this.ctx.currentTime)
+    this.gainNode.gain.linearRampToValueAtTime(targetLevel, this.ctx.currentTime + durationSec)
+  }
+
+  pause(): void {
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend()
+    }
+  }
+
+  resume(): void {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume()
+    }
+  }
+
+  stop(): void {
+    if (this.gainNode && this.ctx) {
+      this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
+      this.gainNode.gain.setValueAtTime(0, this.ctx.currentTime)
+    }
+    this.stopCurrentInstance()
+  }
+
+  setVolume(level: number): void {
+    if (this.gainNode && this.ctx && this.ctx.state !== 'closed') {
+      this.gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, level)), this.ctx.currentTime, 0.1)
+    }
   }
 
   playTone(freq = 440, durationSec = 2): void {
@@ -35,53 +91,10 @@ export class AudioEngine {
     }
   }
 
-  // Phase 1: plays a test tone regardless of soundscape value.
-  // Phase 3 will switch on soundscape type and load audio buffers.
-  play(soundscape?: Soundscape): void {
-    void soundscape
-    const ctx = this.ensureContext()
-    this.stopSource()
-
-    const osc = ctx.createOscillator()
-    osc.type = 'sine'
-    osc.frequency.value = 440
-    osc.connect(this.gainNode!)
-    osc.start()
-    this.sourceNode = osc
-    this.gainNode!.gain.setValueAtTime(0.2, ctx.currentTime)
-  }
-
-  pause(): void {
-    if (this.ctx && this.ctx.state === 'running') {
-      this.ctx.suspend()
-    }
-  }
-
-  resume(): void {
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume()
-    }
-  }
-
-  stop(): void {
-    this.stopSource()
-  }
-
-  setVolume(level: number): void {
-    if (this.gainNode && this.ctx && this.ctx.state !== 'closed') {
-      this.gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, level)), this.ctx.currentTime, 0.1)
-    }
-  }
-
-  private stopSource(): void {
-    if (this.sourceNode) {
-      try {
-        this.sourceNode.stop()
-      } catch {
-        // already stopped
-      }
-      this.sourceNode.disconnect()
-      this.sourceNode = null
+  private stopCurrentInstance(): void {
+    if (this.currentInstance) {
+      this.currentInstance.stop()
+      this.currentInstance = null
     }
   }
 }

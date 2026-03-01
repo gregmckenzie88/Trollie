@@ -19,11 +19,19 @@ const SOUNDSCAPE_OPTIONS: { value: Soundscape; label: string }[] = [
 
 interface TaskRowProps {
   task: Task
+  isLocked: boolean
+  isActive: boolean
   onUpdate: (patch: { name?: string; durationSec?: number; soundscape?: Soundscape }) => void
   onDelete: () => void
 }
 
-export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.Element {
+export function TaskRow({
+  task,
+  isLocked,
+  isActive,
+  onUpdate,
+  onDelete
+}: TaskRowProps): React.JSX.Element {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id
   })
@@ -36,8 +44,12 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
   const [localName, setLocalName] = useState(task.name)
   const [localMinutes, setLocalMinutes] = useState(String(Math.round(task.durationSec / 60)))
 
-  useEffect(() => { setLocalName(task.name) }, [task.name])
-  useEffect(() => { setLocalMinutes(String(Math.round(task.durationSec / 60))) }, [task.durationSec])
+  useEffect(() => {
+    setLocalName(task.name)
+  }, [task.name])
+  useEffect(() => {
+    setLocalMinutes(String(Math.round(task.durationSec / 60)))
+  }, [task.durationSec])
 
   const commitName = (): void => {
     const trimmed = localName.trim()
@@ -65,15 +77,21 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group flex items-center gap-2 px-3 py-2 rounded-lg border border-border',
+        'group flex items-center gap-2 px-3 py-2 rounded-lg border',
+        isActive ? 'border-primary bg-primary/5' : 'border-border',
         isDragging && 'opacity-50 shadow-lg'
       )}
     >
       <button
         aria-label="Drag to reorder"
-        className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground shrink-0 touch-none"
+        className={cn(
+          'shrink-0 touch-none',
+          isLocked
+            ? 'pointer-events-none text-muted-foreground/30'
+            : 'cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground'
+        )}
         {...attributes}
-        {...listeners}
+        {...(isLocked ? {} : listeners)}
       >
         <GripVertical className="h-4 w-4" />
       </button>
@@ -87,6 +105,7 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
           if (e.key === 'Enter') e.currentTarget.blur()
         }}
         placeholder="Task name"
+        readOnly={isLocked}
       />
 
       <div className="flex items-center gap-1 shrink-0">
@@ -101,6 +120,7 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur()
           }}
+          readOnly={isLocked}
         />
         <span className="text-xs text-muted-foreground">min</span>
       </div>
@@ -109,6 +129,7 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
         <Select
           value={task.soundscape}
           onValueChange={(v) => onUpdate({ soundscape: v as Soundscape })}
+          disabled={isLocked}
         >
           <SelectTrigger className="border-transparent bg-transparent focus:border-input">
             <SelectValue />
@@ -123,15 +144,17 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
         </Select>
       </div>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        className="opacity-0 group-hover:opacity-100 shrink-0"
-        onClick={onDelete}
-        title="Delete task"
-      >
-        <Trash2 className="h-4 w-4 text-muted-foreground" />
-      </Button>
+      {!isLocked && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="opacity-0 group-hover:opacity-100 shrink-0"
+          onClick={onDelete}
+          title="Delete task"
+        >
+          <Trash2 className="h-4 w-4 text-muted-foreground" />
+        </Button>
+      )}
     </div>
   )
 }
