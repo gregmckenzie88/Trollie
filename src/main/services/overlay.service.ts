@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron'
+import { app, BrowserWindow, screen } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { OVERLAY_CHANNELS } from '../../shared/ipc'
@@ -50,9 +50,17 @@ export class OverlayService {
       return
     }
 
-    // macOS: stay above fullscreen apps
-    this.window.setAlwaysOnTop(true, 'screen-saver')
-    this.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+    this.window.setAlwaysOnTop(true, 'floating')
+    this.window.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true
+    })
+
+    // setVisibleOnAllWorkspaces can transform the process type to
+    // UIElementApplication (hiding the Dock icon). Restore it explicitly.
+    if (process.platform === 'darwin') {
+      app.dock.show()
+    }
 
     // Click-through — all mouse events pass to windows beneath
     this.window.setIgnoreMouseEvents(true, { forward: true })

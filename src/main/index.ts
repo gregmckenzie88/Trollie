@@ -13,6 +13,7 @@ import { OverlayService } from './services/overlay.service'
 import { registerOverlayHandlers } from './ipc/overlay.handlers'
 
 let db: DatabaseService
+let mainWindow: BrowserWindow | null = null
 const timer = new TimerService()
 const ttsProvider = new SayTtsProvider()
 const sttProvider = new WhisperSttProvider(
@@ -25,7 +26,7 @@ const overlay = new OverlayService()
 function createWindow(): void {
   nativeTheme.themeSource = 'dark'
 
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     show: false,
@@ -41,7 +42,15 @@ function createWindow(): void {
   voice.setWindow(mainWindow)
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+    mainWindow?.show()
+    // Create overlay only after main window is shown so macOS registers
+    // this process as a regular app (Dock icon + Cmd+Tab) before any
+    // non-activating overlay windows appear.
+    overlay.create()
+  })
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -75,7 +84,6 @@ app.whenReady().then(() => {
   })
 
   createWindow()
-  overlay.create()
 
   screen.on('display-metrics-changed', () => overlay.repositionToDisplay())
 
@@ -85,7 +93,12 @@ app.whenReady().then(() => {
   })
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show()
+      mainWindow.focus()
+    } else {
+      createWindow()
+    }
   })
 })
 
