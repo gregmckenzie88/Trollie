@@ -4,95 +4,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Trolley** (product name: Trollie) is a macOS-native Electron desktop app for audio-guided focus sessions. Users create sequential task chains ("tracks"), then "ride the track" through their workday with voice reminders, ambient soundscapes, and screen edge visual effects. All AI processing runs fully offline — no cloud dependencies.
+**Trolley** (product name: Trollie) is a macOS-native Electron desktop app for audio-guided focus sessions. Users create sequential task chains ("tracks") and "ride the track" through their workday with voice reminders, ambient soundscapes, and screen edge visual effects. All AI processing runs fully offline — no cloud dependencies.
 
-**Status**: Pre-code / concept phase. The codebase does not yet exist. Use PRODUCT_BRIEF.md and DEVELOPMENT_ROADMAP.md as authoritative references.
+**Status**: Pre-code / concept phase. See `PRODUCT_BRIEF.md` for product context and `docs/plans/2026-03-01-phased-roadmap-design.md` for the full development plan.
 
-## Technology Stack (Decided)
+## Technology Stack
 
-- **Framework**: Electron (initial macOS focus, future cross-platform)
-- **UI**: React + TypeScript + shadcn/ui, dark mode only for MVP
+- **Framework**: Electron + React + TypeScript
+- **UI**: shadcn/ui, dark mode only for MVP
 - **Audio**: Web Audio API
 - **Storage**: SQLite via `better-sqlite3`
-- **Speech-to-Text**: Whisper.cpp (tiny or base model, bundled locally)
+- **Speech-to-Text**: Whisper.cpp (bundled locally)
 - **Text-to-Speech**: Piper (bundled locally)
-- **Build tooling**: Vite or Webpack (TBD)
-- **Testing**: Jest + React Testing Library
 
-## Planned Project Structure
+## Development Phases
 
-```
-src/
-├── main/              # Electron main process
-│   ├── index.js       # Main entry point
-│   ├── audio/         # Audio engine management
-│   ├── voice/         # Voice recognition service
-│   └── db/            # SQLite database layer
-├── renderer/          # Electron renderer process (React UI)
-│   ├── components/
-│   ├── hooks/
-│   ├── store/         # State management
-│   └── assets/        # Audio files, images
-└── shared/            # Shared types and constants
-models/                # Bundled Whisper.cpp + Piper models
-resources/             # App icons, installers
-```
+Work is organized into 7 capability milestones. Each phase produces a launchable, manually verifiable build. See `docs/plans/2026-03-01-phased-roadmap-design.md` for scope and done criteria per phase.
 
-## Core Data Models
-
-```typescript
-interface Task {
-  id: string;
-  title: string;
-  estimatedMinutes: number;
-  soundscape: SoundscapeType; // brown-noise | rain | ocean | fire | ambient-electronic
-  completed: boolean;
-  actualMinutes?: number;
-}
-
-interface Track {
-  id: string;
-  name: string;
-  tasks: Task[];
-  bufferDuration: number; // seconds between tasks
-  createdAt: Date;
-}
-
-interface Session {
-  id: string;
-  trackId: string;
-  startTime: Date;
-  endTime?: Date;
-  tasksCompleted: number;
-}
-```
-
-## Architecture: Key Module Responsibilities
-
-- **Task Manager**: CRUD operations on tasks/tracks, time tracking, SQLite persistence
-- **Audio Engine**: Soundscape playback, volume control, crossfade transitions, voice+ambient mixing via Web Audio API
-- **Voice Controller**: Wake word detection ("Okay Trollie" / "Hey Trollie"), Whisper.cpp STT, command parsing, Piper TTS for reminders
-- **Timer Service**: Countdown logic, pause/resume, task completion detection, next-task transitions
-- **Visual Effects**: Transparent always-on-top overlay window for screen edge glow/tint
-- **Buffer Manager**: Orchestrates wind-down audio fade + next-task TTS announcement between tasks
-
-## IPC Pattern
-
-Main process owns audio, voice, database, and timer. Renderer owns UI state. All communication goes through Electron IPC channels — define message contracts in `src/shared/` before implementing either side.
-
-## MVP Scope
-
-**In scope**: Single track (3–5 tasks), 5 soundscapes, voice commands (next/pause/resume/add-5-min), 5-minute voice reminders, basic screen edge glow, 3-second crossfade buffer, dark mode only, keyboard shortcuts, task completion stats.
-
-**Out of scope for MVP**: Multiple saved tracks, light mode, task templates, historical analytics, custom soundscapes, session export, third-party integrations.
-
-## macOS Permissions
-
-The app requires microphone access (voice commands) and potentially accessibility permissions (screen overlay). Build a clear permission request flow with keyboard-only fallback mode.
-
-## Performance Targets
-
-- RAM usage: <300MB during active session
-- Voice command latency: <500ms
-- Voice command accuracy: >80% in quiet room
-- App bundle size: target <500MB (use model quantization if needed)
+| # | Phase | Done when... |
+|---|-------|--------------|
+| 0 | Bootstrap | `npm run dev` opens a window without errors |
+| 1 | Foundation | Audio, timer, DB, and AI models verifiable via DevTools console |
+| 2 | Task Management UI | 3-task track persists across app restarts |
+| 3 | Playback Engine | Track runs through tasks automatically with audio |
+| 4 | Voice Layer | Track fully controllable hands-free via voice commands |
+| 5 | Visual Effects | Screen edge glow activates/deactivates with track state |
+| 6 | Integration & Polish | Full session works end-to-end, RAM <300MB |
