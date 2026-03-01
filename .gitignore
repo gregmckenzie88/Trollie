@@ -4,3 +4,6 @@ dist
 .eslintcache
 *.log
 .DS_Store
+*.db
+*.db-wal
+*.db-shm

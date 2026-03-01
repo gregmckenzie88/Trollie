@@ -1,0 +1,164 @@
+// ─── IPC Channel Constants ────────────────────────────────────────────────────
+// Single source of truth for all IPC channel names.
+// Import in main handlers, preload, and renderer.
+
+export const DB_CHANNELS = {
+  TRACK_CREATE: 'db:track:create',
+  TRACK_GET_ALL: 'db:track:getAll',
+  TRACK_GET: 'db:track:get',
+  TRACK_UPDATE: 'db:track:update',
+  TRACK_DELETE: 'db:track:delete',
+
+  TASK_CREATE: 'db:task:create',
+  TASK_GET_BY_TRACK: 'db:task:getByTrack',
+  TASK_UPDATE: 'db:task:update',
+  TASK_DELETE: 'db:task:delete',
+  TASK_REORDER: 'db:task:reorder',
+
+  SESSION_CREATE: 'db:session:create',
+  SESSION_END: 'db:session:end',
+  SESSION_GET: 'db:session:get'
+} as const
+
+export const TIMER_CHANNELS = {
+  START: 'timer:start',
+  PAUSE: 'timer:pause',
+  RESUME: 'timer:resume',
+  STOP: 'timer:stop',
+  TICK: 'timer:tick',
+  COMPLETE: 'timer:complete'
+} as const
+
+// ─── Domain Models ────────────────────────────────────────────────────────────
+
+export type Soundscape = 'none' | 'brown-noise' | 'rain' | 'waves' | 'fire' | 'electronic'
+
+export interface Track {
+  id: number
+  name: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface Task {
+  id: number
+  trackId: number
+  name: string
+  durationSec: number
+  soundscape: Soundscape
+  sortOrder: number
+  createdAt: number
+  updatedAt: number
+}
+
+export interface Session {
+  id: number
+  trackId: number
+  startedAt: number
+  endedAt: number | null
+  completed: boolean
+  tasksCompleted: number
+  tasksTotal: number
+}
+
+export interface SessionTaskLog {
+  id: number
+  sessionId: number
+  taskId: number
+  taskName: string
+  plannedSec: number
+  actualSec: number | null
+  startedAt: number
+  endedAt: number | null
+}
+
+// ─── IPC Result Wrapper ───────────────────────────────────────────────────────
+
+export interface IpcResult<T> {
+  ok: boolean
+  data?: T
+  error?: string
+}
+
+// ─── IPC Request Types ────────────────────────────────────────────────────────
+
+// Tracks
+export interface TrackCreateRequest {
+  name: string
+}
+
+export interface TrackUpdateRequest {
+  id: number
+  name: string
+}
+
+export interface TrackDeleteRequest {
+  id: number
+}
+
+export interface TrackGetRequest {
+  id: number
+}
+
+// Tasks
+export interface TaskCreateRequest {
+  trackId: number
+  name: string
+  durationSec: number
+  soundscape?: Soundscape
+  sortOrder?: number
+}
+
+export interface TaskUpdateRequest {
+  id: number
+  name?: string
+  durationSec?: number
+  soundscape?: Soundscape
+  sortOrder?: number
+}
+
+export interface TaskDeleteRequest {
+  id: number
+}
+
+export interface TaskGetByTrackRequest {
+  trackId: number
+}
+
+export interface TaskReorderRequest {
+  trackId: number
+  orderedIds: number[]
+}
+
+// Sessions
+export interface SessionCreateRequest {
+  trackId: number
+  tasksTotal: number
+}
+
+export interface SessionEndRequest {
+  id: number
+  completed: boolean
+  tasksCompleted: number
+}
+
+export interface SessionGetRequest {
+  id: number
+}
+
+// Timer
+export interface TimerStartRequest {
+  durationSec: number
+}
+
+// ─── Timer Push Event Payloads ────────────────────────────────────────────────
+
+export interface TimerTickPayload {
+  elapsedSec: number
+  remainingSec: number
+  durationSec: number
+}
+
+export interface TimerCompletePayload {
+  elapsedSec: number
+}

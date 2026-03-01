@@ -1,6 +1,13 @@
 import { app, shell, BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { DatabaseService } from './services/database.service'
+import { TimerService } from './services/timer.service'
+import { registerDbHandlers } from './ipc/db.handlers'
+import { registerTimerHandlers } from './ipc/timer.handlers'
+
+let db: DatabaseService
+const timer = new TimerService()
 
 function createWindow(): void {
   nativeTheme.themeSource = 'dark'
@@ -16,6 +23,8 @@ function createWindow(): void {
       sandbox: false
     }
   })
+
+  timer.setWindow(mainWindow)
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
@@ -36,10 +45,14 @@ function createWindow(): void {
   }
 }
 
-ipcMain.handle('ping', () => 'pong')
-
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.trolley.trollie')
+
+  db = new DatabaseService()
+
+  ipcMain.handle('ping', () => 'pong')
+  registerDbHandlers(db)
+  registerTimerHandlers(timer)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -50,6 +63,10 @@ app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+})
+
+app.on('before-quit', () => {
+  db?.close()
 })
 
 app.on('window-all-closed', () => {
