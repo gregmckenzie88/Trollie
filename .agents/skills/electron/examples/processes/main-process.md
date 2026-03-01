@@ -2,7 +2,6 @@
 
 **官方文档**: https://www.electronjs.org/zh/docs/latest/,
 
-
 ## Instructions
 
 This example demonstrates main process concepts and usage in Electron.
@@ -34,7 +33,7 @@ function createWindow() {
   })
 
   mainWindow.loadFile('index.html')
-  
+
   mainWindow.on('closed', () => {
     mainWindow = null
   })
@@ -103,7 +102,7 @@ if (!gotTheLock) {
   app.on('second-instance', () => {
     // Handle second instance
   })
-  
+
   // Continue with app initialization
   app.whenReady().then(() => {
     createWindow()

@@ -2,7 +2,6 @@
 
 **官方文档**: https://www.electronjs.org/zh/docs/latest/,
 
-
 ## Instructions
 
 This example demonstrates how to create a basic Electron application.
@@ -55,15 +54,15 @@ app.on('window-all-closed', () => {
 ```html
 <!DOCTYPE html>
 <html>
-<head>
-  <meta charset="UTF-8">
-  <title>Hello Electron</title>
-</head>
-<body>
-  <h1>Hello Electron!</h1>
-  <p>Welcome to Electron</p>
-  <script src="renderer.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hello Electron</title>
+  </head>
+  <body>
+    <h1>Hello Electron!</h1>
+    <p>Welcome to Electron</p>
+    <script src="renderer.js"></script>
+  </body>
 </html>
 ```
 
@@ -86,9 +85,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
 // renderer.js
 document.addEventListener('DOMContentLoaded', () => {
   console.log('Renderer process loaded')
-  
+
   // Use exposed API from preload
-  window.electronAPI.openFile().then(result => {
+  window.electronAPI.openFile().then((result) => {
     console.log('File selected:', result)
   })
 })

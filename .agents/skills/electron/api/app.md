@@ -7,12 +7,14 @@ Electron app module API for application lifecycle management.
 ### app Methods
 
 **Lifecycle:**
+
 - `app.whenReady()` - Returns Promise when app is ready
 - `app.quit()` - Quit the application
 - `app.exit(exitCode)` - Exit immediately
 - `app.relaunch([options])` - Relaunch the app
 
 **Window Management:**
+
 - `app.getPath(name)` - Get system path
 - `app.setPath(name, path)` - Set system path
 - `app.getVersion()` - Get app version
@@ -20,6 +22,7 @@ Electron app module API for application lifecycle management.
 - `app.setName(name)` - Set app name
 
 **Platform:**
+
 - `app.getLocale()` - Get locale
 - `app.getLocaleCountryCode()` - Get country code
 - `app.isReady()` - Check if app is ready

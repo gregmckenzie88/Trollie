@@ -2,7 +2,6 @@
 
 **官方文档**: https://www.electronjs.org/zh/docs/latest/,
 
-
 ## Instructions
 
 This example demonstrates how to use Menu to create application menus and context menus.
@@ -115,28 +114,36 @@ const { contextBridge } = require('electron')
 contextBridge.exposeInMainWorld('electronAPI', {
   showContextMenu: () => {
     const menu = new Menu()
-    
-    menu.append(new MenuItem({
-      label: 'Copy',
-      role: 'copy'
-    }))
-    
-    menu.append(new MenuItem({
-      label: 'Paste',
-      role: 'paste'
-    }))
-    
-    menu.append(new MenuItem({
-      type: 'separator'
-    }))
-    
-    menu.append(new MenuItem({
-      label: 'Custom Action',
-      click: () => {
-        console.log('Custom action clicked')
-      }
-    }))
-    
+
+    menu.append(
+      new MenuItem({
+        label: 'Copy',
+        role: 'copy'
+      })
+    )
+
+    menu.append(
+      new MenuItem({
+        label: 'Paste',
+        role: 'paste'
+      })
+    )
+
+    menu.append(
+      new MenuItem({
+        type: 'separator'
+      })
+    )
+
+    menu.append(
+      new MenuItem({
+        label: 'Custom Action',
+        click: () => {
+          console.log('Custom action clicked')
+        }
+      })
+    )
+
     menu.popup()
   }
 })
@@ -170,7 +177,7 @@ function updateMenu(hasFile) {
       ]
     }
   ]
-  
+
   const menu = Menu.buildFromTemplate(template)
   Menu.setApplicationMenu(menu)
 }

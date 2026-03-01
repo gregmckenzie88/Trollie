@@ -12,15 +12,15 @@
 
 Seven capability milestones, each building on the last.
 
-| # | Phase | What you can do when it's done |
-|---|-------|-------------------------------|
-| 0 | Bootstrap | Launch the app. See a window. Nothing crashes. |
-| 1 | Foundation | Audio plays, timer counts, data persists, IPC works — all testable via dev tools/console. |
-| 2 | Task Management UI | Create, edit, reorder, and delete tasks in the UI. Track is saved and reloads on restart. |
-| 3 | Playback Engine | Start a track. Timer runs. Soundscape plays. Task advances automatically. Pause/resume works. |
-| 4 | Voice Layer | Voice reminders announce task name and time remaining. Voice commands control playback. |
-| 5 | Visual Effects | Screen edge glow activates when a track is running. Deactivates on pause/stop. |
-| 6 | Integration & Polish | End-to-end flow works. Buffer transitions, keyboard shortcuts, settings panel, stats. |
+| #   | Phase                | What you can do when it's done                                                                |
+| --- | -------------------- | --------------------------------------------------------------------------------------------- |
+| 0   | Bootstrap            | Launch the app. See a window. Nothing crashes.                                                |
+| 1   | Foundation           | Audio plays, timer counts, data persists, IPC works — all testable via dev tools/console.     |
+| 2   | Task Management UI   | Create, edit, reorder, and delete tasks in the UI. Track is saved and reloads on restart.     |
+| 3   | Playback Engine      | Start a track. Timer runs. Soundscape plays. Task advances automatically. Pause/resume works. |
+| 4   | Voice Layer          | Voice reminders announce task name and time remaining. Voice commands control playback.       |
+| 5   | Visual Effects       | Screen edge glow activates when a track is running. Deactivates on pause/stop.                |
+| 6   | Integration & Polish | End-to-end flow works. Buffer transitions, keyboard shortcuts, settings panel, stats.         |
 
 ---
 
@@ -31,6 +31,7 @@ Seven capability milestones, each building on the last.
 **Goal**: Prove the Electron + React + TypeScript scaffold works end-to-end.
 
 **In scope**:
+
 - Initialize Electron app with Vite + React + TypeScript
 - Main window renders a React component
 - IPC channel example (ping/pong) confirms main ↔ renderer communication works
@@ -46,6 +47,7 @@ Seven capability milestones, each building on the last.
 **Goal**: All low-level infrastructure exists and is independently verifiable — no UI required.
 
 **In scope**:
+
 - SQLite database layer (`better-sqlite3`) with schema for Task, Track, Session
 - Audio engine: loads a soundscape file and plays/stops it via Web Audio API (testable via DevTools console or a debug button)
 - Timer service: starts, pauses, resumes, fires completion event
@@ -61,6 +63,7 @@ Seven capability milestones, each building on the last.
 **Goal**: The core UI exists and data persists.
 
 **In scope**:
+
 - Task list component: add, edit, reorder, delete tasks
 - Task fields: name, estimated duration, soundscape selector
 - Track saved to SQLite on change, reloaded on app restart
@@ -76,6 +79,7 @@ Seven capability milestones, each building on the last.
 **Goal**: The core focus experience works end-to-end.
 
 **In scope**:
+
 - Start/pause/stop track controls wired to timer and audio engine
 - Timer counts down and displays in UI
 - Soundscape plays when track starts, pauses when paused, crossfades between tasks
@@ -92,6 +96,7 @@ Seven capability milestones, each building on the last.
 **Goal**: Hands-free control and audio reminders work.
 
 **In scope**:
+
 - Piper TTS generates and plays voice reminders every 5 minutes ("You're working on X, Y minutes remaining")
 - Buffer transition announcement via TTS ("Next up: X")
 - Whisper.cpp STT with wake word detection ("Okay Trollie" / "Hey Trollie")
@@ -107,6 +112,7 @@ Seven capability milestones, each building on the last.
 **Goal**: The screen edge overlay works as a peripheral focus anchor.
 
 **In scope**:
+
 - Transparent, always-on-top overlay window
 - Edge glow rendered with CSS/Canvas (single color, configurable intensity)
 - Overlay activates when track starts, deactivates on pause/stop
@@ -121,6 +127,7 @@ Seven capability milestones, each building on the last.
 **Goal**: Everything works together as a coherent product.
 
 **In scope**:
+
 - Full end-to-end flow verified: create track → start → voice control → complete
 - Keyboard shortcuts (Space = play/pause, Cmd+N = new task, etc.)
 - Settings panel: reminder frequency, audio volume, effect intensity
