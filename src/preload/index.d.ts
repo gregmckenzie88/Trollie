@@ -4,6 +4,7 @@ import type {
   Track,
   Task,
   Session,
+  TrackStats,
   TrackCreateRequest,
   TrackUpdateRequest,
   TrackDeleteRequest,
@@ -16,6 +17,7 @@ import type {
   SessionCreateRequest,
   SessionEndRequest,
   SessionGetRequest,
+  SessionGetTrackStatsRequest,
   TimerStartRequest,
   TimerTickPayload,
   TimerCompletePayload,
@@ -27,7 +29,10 @@ import type {
   VoiceTtsStatePayload,
   VoiceCommand,
   OverlayReportStatusRequest,
-  OverlayVisibilityPayload
+  OverlayVisibilityPayload,
+  OverlayGlowIntensityPayload,
+  AppSettings,
+  SettingsSaveRequest
 } from '../shared/ipc'
 
 export interface TrollieAPI {
@@ -45,6 +50,7 @@ export interface TrollieAPI {
     createSession(req: SessionCreateRequest): Promise<IpcResult<Session>>
     endSession(req: SessionEndRequest): Promise<IpcResult<Session | null>>
     getSession(req: SessionGetRequest): Promise<IpcResult<Session | null>>
+    getTrackStats(req: SessionGetTrackStatsRequest): Promise<IpcResult<TrackStats>>
   }
   timer: {
     start(req: TimerStartRequest): Promise<IpcResult<void>>
@@ -70,10 +76,15 @@ export interface TrollieAPI {
   overlay: {
     reportStatus(req: OverlayReportStatusRequest): Promise<IpcResult<void>>
   }
+  settings: {
+    get(): Promise<IpcResult<AppSettings>>
+    save(req: SettingsSaveRequest): Promise<IpcResult<void>>
+  }
 }
 
 export interface OverlayAPI {
   onVisibilityChange(cb: (payload: OverlayVisibilityPayload) => void): () => void
+  onGlowIntensity(cb: (payload: OverlayGlowIntensityPayload) => void): () => void
 }
 
 declare global {

@@ -1,11 +1,15 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
-import type { Track, Task, Soundscape } from '../../shared/ipc'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import type { Track, Task, Soundscape, TrackStats } from '../../shared/ipc'
 import { TrackSidebar } from './components/TrackSidebar'
 import { TaskList } from './components/TaskList'
 import { PlaybackControls } from './components/PlaybackControls'
+import { TrackStatsBar } from './components/TrackStatsBar'
+import { SettingsPanel } from './components/SettingsPanel'
 import { Button } from './components/ui/button'
 import { usePlayback } from './hooks/usePlayback'
 import { useVoice, type VoiceCallbacks } from './hooks/useVoice'
+import { useKeyboardShortcuts, type ShortcutCallbacks } from './hooks/useKeyboardShortcuts'
+import { useSettings } from './hooks/useSettings'
 import { VoiceStatusBar } from './components/VoiceStatusBar'
 
 function App(): React.JSX.Element {
@@ -28,6 +32,26 @@ function App(): React.JSX.Element {
   )
 
   const { voiceState, startListening } = useVoice(voiceCallbacks)
+
+  // ─── Settings ──────────────────────────────────────────────────────────────
+
+  const { settings, updateSettings } = useSettings()
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  // ─── Track stats ───────────────────────────────────────────────────────────
+
+  const [trackStats, setTrackStats] = useState<TrackStats | null>(null)
+
+  const refreshStats = useCallback(() => {
+    if (selectedTrackId === null) {
+      setTrackStats(null)
+      return
+    }
+    window.api.db.getTrackStats({ trackId: selectedTrackId }).then((res) => {
+      if (res.ok && res.data) setTrackStats(res.data)
+      else setTrackStats(null)
+    })
+  }, [selectedTrackId])
 
   // Announce task start and manage reminders
   const prevTaskIndex = useRef<number>(-1)
@@ -80,7 +104,10 @@ function App(): React.JSX.Element {
       // Restart reminders when resuming from paused
       const task = tasks[playback.currentTaskIndex]
       if (task) {
-        window.api.voice.startReminders({ taskName: task.name, remainingSec: playback.remainingSec })
+        window.api.voice.startReminders({
+          taskName: task.name,
+          remainingSec: playback.remainingSec
+        })
       }
     }
   }, [playback.status]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -95,10 +122,11 @@ function App(): React.JSX.Element {
     })
   }, [])
 
-  // Load tasks when selected track changes
+  // Load tasks and stats when selected track changes
   useEffect(() => {
     if (selectedTrackId === null) {
       setTasks([])
+      setTrackStats(null)
       return
     }
     window.api.db.getTasksByTrack({ trackId: selectedTrackId }).then((res) => {
@@ -108,16 +136,24 @@ function App(): React.JSX.Element {
         setTasks([])
       }
     })
-  }, [selectedTrackId])
+    refreshStats()
+  }, [selectedTrackId, refreshStats])
+
+  // Refresh stats when a session ends
+  useEffect(() => {
+    if (playback.status === 'completed' || playback.status === 'idle') {
+      refreshStats()
+    }
+  }, [playback.status, refreshStats])
 
   // ─── Track handlers ────────────────────────────────────────────────────────
 
-  const handleCreateTrack = async (): Promise<void> => {
+  const handleCreateTrack = useCallback(async (): Promise<void> => {
     const res = await window.api.db.createTrack({ name: 'New Track' })
     if (!res.ok || !res.data) return
     setTracks((prev) => [res.data!, ...prev])
     setSelectedTrackId(res.data.id)
-  }
+  }, [])
 
   const handleRenameTrack = async (id: number, name: string): Promise<void> => {
     setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, name } : t)))
@@ -143,7 +179,7 @@ function App(): React.JSX.Element {
 
   // ─── Task handlers ─────────────────────────────────────────────────────────
 
-  const handleAddTask = async (): Promise<void> => {
+  const handleAddTask = useCallback(async (): Promise<void> => {
     if (selectedTrackId === null) return
     const res = await window.api.db.createTask({
       trackId: selectedTrackId,
@@ -153,7 +189,7 @@ function App(): React.JSX.Element {
     })
     if (!res.ok || !res.data) return
     setTasks((prev) => [...prev, res.data!])
-  }
+  }, [selectedTrackId])
 
   const handleUpdateTask = async (
     id: number,
@@ -177,6 +213,18 @@ function App(): React.JSX.Element {
     await window.api.db.reorderTasks({ trackId: selectedTrackId, orderedIds })
   }
 
+  // ─── Keyboard shortcuts ────────────────────────────────────────────────────
+
+  const shortcutCallbacks = useMemo<ShortcutCallbacks>(
+    () => ({
+      onNewTask: handleAddTask,
+      onNewTrack: handleCreateTrack
+    }),
+    [handleAddTask, handleCreateTrack]
+  )
+
+  useKeyboardShortcuts(controls, playback.status, shortcutCallbacks)
+
   // ─── Render ────────────────────────────────────────────────────────────────
 
   const selectedTrack = tracks.find((t) => t.id === selectedTrackId) ?? null
@@ -193,6 +241,7 @@ function App(): React.JSX.Element {
         onCreate={handleCreateTrack}
         onRename={handleRenameTrack}
         onDelete={handleDeleteTrack}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <div className="flex flex-col flex-1 min-w-0">
@@ -213,6 +262,8 @@ function App(): React.JSX.Element {
                 disabled={tasks.length === 0}
               />
             </div>
+
+            <TrackStatsBar stats={trackStats} tasks={tasks} />
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               <TaskList
@@ -241,6 +292,14 @@ function App(): React.JSX.Element {
           </div>
         )}
       </div>
+
+      <SettingsPanel
+        key={settingsOpen ? 'open' : 'closed'}
+        open={settingsOpen}
+        settings={settings}
+        onSave={updateSettings}
+        onClose={() => setSettingsOpen(false)}
+      />
     </div>
   )
 }

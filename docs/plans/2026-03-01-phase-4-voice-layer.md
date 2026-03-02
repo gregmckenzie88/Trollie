@@ -9,6 +9,7 @@
 **Tech Stack:** macOS `say` command (TTS), Whisper.cpp binary (STT), `sox`/`rec` (audio recording), Electron `globalShortcut` (push-to-talk), existing IPC patterns.
 
 **Decisions made:**
+
 - TTS: macOS `say` command (zero dependencies, swap to Piper in Phase 6)
 - STT: Whisper.cpp native binary (fully offline)
 - Wake word: Push-to-talk via `Control+Space` (not always-on)
@@ -21,6 +22,7 @@
 ## Task 1: Add Voice IPC Contracts to `src/shared/ipc.ts`
 
 **Files:**
+
 - Modify: `src/shared/ipc.ts:23-30` (extend TIMER_CHANNELS), append new types
 
 **Step 1: Add `ADD_TIME` to `TIMER_CHANNELS`**
@@ -123,6 +125,7 @@ git commit -m "feat(voice): add voice IPC channels and domain types"
 ## Task 2: Create TTS and STT Provider Interfaces
 
 **Files:**
+
 - Create: `src/main/voice/tts-provider.interface.ts`
 - Create: `src/main/voice/stt-provider.interface.ts`
 
@@ -176,6 +179,7 @@ git commit -m "feat(voice): add ITtsProvider and ISttProvider interfaces"
 ## Task 3: Add `addTime` to TimerService
 
 **Files:**
+
 - Modify: `src/main/services/timer.service.ts:36-41` (add method after `stop()`)
 - Modify: `src/main/ipc/timer.handlers.ts:15-20` (register handler)
 
@@ -212,9 +216,9 @@ import type { IpcResult, TimerStartRequest, TimerAddTimeRequest } from '../../sh
 Add inside `registerTimerHandlers` (after line 19):
 
 ```typescript
-  ipcMain.handle(TIMER_CHANNELS.ADD_TIME, (_, req: TimerAddTimeRequest) =>
-    wrap(() => timer.addTime(req.seconds))
-  )
+ipcMain.handle(TIMER_CHANNELS.ADD_TIME, (_, req: TimerAddTimeRequest) =>
+  wrap(() => timer.addTime(req.seconds))
+)
 ```
 
 **Step 3: Run typecheck**
@@ -226,6 +230,7 @@ Expected: PASS
 
 Run: `pnpm dev`
 In DevTools console:
+
 ```javascript
 await window.api.timer.start({ durationSec: 60 })
 // Wait 5 seconds, then:
@@ -245,6 +250,7 @@ git commit -m "feat(timer): add addTime method for extending running timers"
 ## Task 4: Implement macOS `say` TTS Provider
 
 **Files:**
+
 - Create: `src/main/voice/say-tts.provider.ts`
 
 **Step 1: Create the provider**
@@ -302,6 +308,7 @@ git commit -m "feat(voice): implement macOS say TTS provider"
 ## Task 5: Implement Whisper.cpp STT Provider
 
 **Files:**
+
 - Create: `src/main/voice/whisper-stt.provider.ts`
 
 **Step 1: Create the provider**
@@ -355,8 +362,18 @@ export class WhisperSttProvider implements ISttProvider {
     return new Promise<void>((resolve, reject) => {
       // rec is part of SoX: records 16kHz mono 16-bit WAV (Whisper input format)
       this.recordProc = spawn('rec', [
-        '-r', '16000', '-c', '1', '-e', 'signed', '-b', '16',
-        wavPath, 'trim', '0', String(maxDurationMs / 1000)
+        '-r',
+        '16000',
+        '-c',
+        '1',
+        '-e',
+        'signed',
+        '-b',
+        '16',
+        wavPath,
+        'trim',
+        '0',
+        String(maxDurationMs / 1000)
       ])
       this.recordProc.on('close', (code) => {
         this.recordProc = null
@@ -373,10 +390,13 @@ export class WhisperSttProvider implements ISttProvider {
     return new Promise<string>((resolve, reject) => {
       let stdout = ''
       this.whisperProc = spawn(this.whisperBinPath, [
-        '-m', this.modelPath,
-        '-f', wavPath,
+        '-m',
+        this.modelPath,
+        '-f',
+        wavPath,
         '--no-timestamps',
-        '-l', 'en'
+        '-l',
+        'en'
       ])
       this.whisperProc.stdout?.on('data', (d: Buffer) => {
         stdout += d.toString()
@@ -415,6 +435,7 @@ git commit -m "feat(voice): implement Whisper.cpp STT provider"
 ## Task 6: Create Voice Command Parser
 
 **Files:**
+
 - Create: `src/main/voice/command-parser.ts`
 
 **Step 1: Create the parser**
@@ -461,6 +482,7 @@ git commit -m "feat(voice): add voice command parser"
 ## Task 7: Create VoiceService Coordinator
 
 **Files:**
+
 - Create: `src/main/services/voice.service.ts`
 
 **Step 1: Create `VoiceService`**
@@ -540,13 +562,14 @@ export class VoiceService {
     this.stopReminders()
     this.currentTaskName = taskName
     this.currentRemainingSec = remainingSec
-    this.reminderIntervalId = setInterval(() => {
-      const mins = Math.ceil(this.currentRemainingSec / 60)
-      const plural = mins !== 1 ? 's' : ''
-      this.speak(
-        `You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`
-      )
-    }, 5 * 60 * 1000)
+    this.reminderIntervalId = setInterval(
+      () => {
+        const mins = Math.ceil(this.currentRemainingSec / 60)
+        const plural = mins !== 1 ? 's' : ''
+        this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
+      },
+      5 * 60 * 1000
+    )
   }
 
   updateReminderContext(taskName: string, remainingSec: number): void {
@@ -630,6 +653,7 @@ git commit -m "feat(voice): add VoiceService coordinator with TTS queue and remi
 ## Task 8: Create Voice IPC Handlers
 
 **Files:**
+
 - Create: `src/main/ipc/voice.handlers.ts`
 
 **Step 1: Create the handler registration**
@@ -660,23 +684,21 @@ export function registerVoiceHandlers(voice: VoiceService): void {
   ipcMain.handle(VOICE_CHANNELS.SPEAK, (_, req: VoiceSpeakRequest) =>
     wrap(() => voice.speak(req.text))
   )
-  ipcMain.handle(VOICE_CHANNELS.STOP_SPEAKING, () =>
-    wrap(() => voice.stopSpeaking())
-  )
+  ipcMain.handle(VOICE_CHANNELS.STOP_SPEAKING, () => wrap(() => voice.stopSpeaking()))
   ipcMain.handle(VOICE_CHANNELS.START_LISTENING, () =>
-    wrap(() => { voice.startListening() })
+    wrap(() => {
+      voice.startListening()
+    })
   )
-  ipcMain.handle(VOICE_CHANNELS.ABORT_LISTENING, () =>
-    wrap(() => voice.abortListening())
-  )
+  ipcMain.handle(VOICE_CHANNELS.ABORT_LISTENING, () => wrap(() => voice.abortListening()))
   ipcMain.handle(VOICE_CHANNELS.START_REMINDERS, (_, req: VoiceStartRemindersRequest) =>
     wrap(() => voice.startReminders(req.taskName, req.remainingSec))
   )
-  ipcMain.handle(VOICE_CHANNELS.STOP_REMINDERS, () =>
-    wrap(() => voice.stopReminders())
-  )
-  ipcMain.handle(VOICE_CHANNELS.UPDATE_REMINDER_CONTEXT, (_, req: VoiceUpdateReminderContextRequest) =>
-    wrap(() => voice.updateReminderContext(req.taskName, req.remainingSec))
+  ipcMain.handle(VOICE_CHANNELS.STOP_REMINDERS, () => wrap(() => voice.stopReminders()))
+  ipcMain.handle(
+    VOICE_CHANNELS.UPDATE_REMINDER_CONTEXT,
+    (_, req: VoiceUpdateReminderContextRequest) =>
+      wrap(() => voice.updateReminderContext(req.taskName, req.remainingSec))
   )
 }
 ```
@@ -698,6 +720,7 @@ git commit -m "feat(voice): register voice IPC handlers"
 ## Task 9: Wire VoiceService into Main Process
 
 **Files:**
+
 - Modify: `src/main/index.ts`
 
 **Step 1: Add imports**
@@ -727,8 +750,18 @@ After `const timer = new TimerService()` (line 10), add:
 ```typescript
 const ttsProvider = new SayTtsProvider()
 const sttProvider = new WhisperSttProvider(
-  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'whisper-cli'),
-  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'ggml-tiny.en.bin')
+  join(
+    app.isPackaged ? process.resourcesPath : app.getAppPath(),
+    'resources',
+    'whisper',
+    'whisper-cli'
+  ),
+  join(
+    app.isPackaged ? process.resourcesPath : app.getAppPath(),
+    'resources',
+    'whisper',
+    'ggml-tiny.en.bin'
+  )
 )
 const voice = new VoiceService(ttsProvider, sttProvider)
 ```
@@ -740,7 +773,7 @@ Note: The whisper paths resolve to `resources/whisper/` relative to the app. For
 After `timer.setWindow(mainWindow)` (line 27), add:
 
 ```typescript
-  voice.setWindow(mainWindow)
+voice.setWindow(mainWindow)
 ```
 
 **Step 4: Register handlers inside `app.whenReady()`**
@@ -748,7 +781,7 @@ After `timer.setWindow(mainWindow)` (line 27), add:
 After `registerTimerHandlers(timer)` (line 55), add:
 
 ```typescript
-  registerVoiceHandlers(voice)
+registerVoiceHandlers(voice)
 ```
 
 **Step 5: Register global shortcut inside `app.whenReady()`**
@@ -756,10 +789,10 @@ After `registerTimerHandlers(timer)` (line 55), add:
 After `createWindow()` (line 61), add:
 
 ```typescript
-  // Push-to-talk: Control+Space toggles voice listening
-  globalShortcut.register('Control+Space', () => {
-    voice.startListening()
-  })
+// Push-to-talk: Control+Space toggles voice listening
+globalShortcut.register('Control+Space', () => {
+  voice.startListening()
+})
 ```
 
 **Step 6: Add cleanup**
@@ -767,8 +800,8 @@ After `createWindow()` (line 61), add:
 In the `before-quit` handler (line 68), add before `db?.close()`:
 
 ```typescript
-  voice.destroy()
-  globalShortcut.unregisterAll()
+voice.destroy()
+globalShortcut.unregisterAll()
 ```
 
 **Step 7: Run typecheck**
@@ -780,6 +813,7 @@ Expected: PASS
 
 Run: `pnpm dev`
 In DevTools console:
+
 ```javascript
 await window.api.voice.speak({ text: 'Hello from Trollie' })
 // macOS should speak the text aloud
@@ -797,6 +831,7 @@ git commit -m "feat(voice): wire VoiceService, TTS, STT, and PTT shortcut into m
 ## Task 10: Extend Preload Bridge with Voice Namespace
 
 **Files:**
+
 - Modify: `src/preload/index.ts`
 - Modify: `src/preload/index.d.ts`
 
@@ -922,6 +957,7 @@ git commit -m "feat(voice): extend preload bridge with voice namespace and timer
 ## Task 11: Add `duck()`/`unduck()` to AudioEngine
 
 **Files:**
+
 - Modify: `src/renderer/src/services/audio-engine.ts`
 
 **Step 1: Add `preDuckLevel` field and methods**
@@ -968,6 +1004,7 @@ git commit -m "feat(audio): add duck/unduck methods for soundscape volume during
 ## Task 12: Create `useVoice` Hook
 
 **Files:**
+
 - Create: `src/renderer/src/hooks/useVoice.ts`
 
 **Step 1: Create the hook**
@@ -1092,6 +1129,7 @@ git commit -m "feat(voice): add useVoice hook with push event subscriptions and 
 ## Task 13: Create VoiceStatusBar Component
 
 **Files:**
+
 - Create: `src/renderer/src/components/VoiceStatusBar.tsx`
 
 **Step 1: Create the component**
@@ -1184,6 +1222,7 @@ git commit -m "feat(voice): add VoiceStatusBar component showing mic and TTS sta
 ## Task 14: Integrate Voice into App.tsx
 
 **Files:**
+
 - Modify: `src/renderer/src/App.tsx`
 - Modify: `src/renderer/src/hooks/usePlayback.ts` (add `addTime` to controls)
 
@@ -1200,15 +1239,15 @@ Add `addTime` to the `PlaybackControls` interface (after `skipToNext` on line 22
 Add the `addTime` callback after `skipToNext` (after line 251):
 
 ```typescript
-  const addTime = useCallback((seconds: number): void => {
-    window.api.timer.addTime({ seconds })
-  }, [])
+const addTime = useCallback((seconds: number): void => {
+  window.api.timer.addTime({ seconds })
+}, [])
 ```
 
 Update the `controls` object (line 257) to include `addTime`:
 
 ```typescript
-  const controls: PlaybackControls = { start, pause, resume, stop: stopPlayback, skipToNext, addTime }
+const controls: PlaybackControls = { start, pause, resume, stop: stopPlayback, skipToNext, addTime }
 ```
 
 **Step 2: Update `App.tsx`**
@@ -1231,66 +1270,66 @@ import { VoiceStatusBar } from './components/VoiceStatusBar'
 Inside `App()`, after the `usePlayback` call (after line 14), add:
 
 ```typescript
-  // ─── Voice integration ───────────────────────────────────────────────────
+// ─── Voice integration ───────────────────────────────────────────────────
 
-  const voiceCallbacks = useMemo<VoiceCallbacks>(
-    () => ({
-      onNextTask: controls.skipToNext,
-      onPause: controls.pause,
-      onResume: controls.resume,
-      onAddTime: controls.addTime
-    }),
-    [controls]
-  )
+const voiceCallbacks = useMemo<VoiceCallbacks>(
+  () => ({
+    onNextTask: controls.skipToNext,
+    onPause: controls.pause,
+    onResume: controls.resume,
+    onAddTime: controls.addTime
+  }),
+  [controls]
+)
 
-  const { voiceState, startListening, abortListening } = useVoice(voiceCallbacks)
+const { voiceState, startListening, abortListening } = useVoice(voiceCallbacks)
 
-  // Announce task start and manage reminders
-  const prevTaskIndex = useRef<number>(-1)
-  useEffect(() => {
-    if (playback.status !== 'playing') return
-    const task = tasks[playback.currentTaskIndex]
-    if (!task) return
-    if (playback.currentTaskIndex === prevTaskIndex.current) return
-    prevTaskIndex.current = playback.currentTaskIndex
-    window.api.voice.speak({ text: `Starting ${task.name}.` })
-    window.api.voice.startReminders({ taskName: task.name, remainingSec: task.durationSec })
-  }, [playback.currentTaskIndex, playback.status, tasks])
+// Announce task start and manage reminders
+const prevTaskIndex = useRef<number>(-1)
+useEffect(() => {
+  if (playback.status !== 'playing') return
+  const task = tasks[playback.currentTaskIndex]
+  if (!task) return
+  if (playback.currentTaskIndex === prevTaskIndex.current) return
+  prevTaskIndex.current = playback.currentTaskIndex
+  window.api.voice.speak({ text: `Starting ${task.name}.` })
+  window.api.voice.startReminders({ taskName: task.name, remainingSec: task.durationSec })
+}, [playback.currentTaskIndex, playback.status, tasks])
 
-  // Keep reminder context current (update every 30 seconds to avoid IPC spam)
-  useEffect(() => {
-    if (playback.status !== 'playing') return
-    if (playback.remainingSec % 30 !== 0) return
-    const task = tasks[playback.currentTaskIndex]
-    if (!task) return
-    window.api.voice.updateReminderContext({
-      taskName: task.name,
-      remainingSec: playback.remainingSec
-    })
-  }, [playback.remainingSec, playback.status, playback.currentTaskIndex, tasks])
+// Keep reminder context current (update every 30 seconds to avoid IPC spam)
+useEffect(() => {
+  if (playback.status !== 'playing') return
+  if (playback.remainingSec % 30 !== 0) return
+  const task = tasks[playback.currentTaskIndex]
+  if (!task) return
+  window.api.voice.updateReminderContext({
+    taskName: task.name,
+    remainingSec: playback.remainingSec
+  })
+}, [playback.remainingSec, playback.status, playback.currentTaskIndex, tasks])
 
-  // Announce buffer transition
-  useEffect(() => {
-    if (playback.status !== 'buffering') return
-    const nextIndex = playback.currentTaskIndex + 1
-    const nextTask = tasks[nextIndex]
-    if (nextTask) {
-      window.api.voice.speak({ text: `Next up: ${nextTask.name}.` })
-    }
+// Announce buffer transition
+useEffect(() => {
+  if (playback.status !== 'buffering') return
+  const nextIndex = playback.currentTaskIndex + 1
+  const nextTask = tasks[nextIndex]
+  if (nextTask) {
+    window.api.voice.speak({ text: `Next up: ${nextTask.name}.` })
+  }
+  window.api.voice.stopReminders()
+}, [playback.status, playback.currentTaskIndex, tasks])
+
+// Stop reminders when playback stops or pauses
+useEffect(() => {
+  if (playback.status === 'idle' || playback.status === 'completed') {
     window.api.voice.stopReminders()
-  }, [playback.status, playback.currentTaskIndex, tasks])
-
-  // Stop reminders when playback stops or pauses
-  useEffect(() => {
-    if (playback.status === 'idle' || playback.status === 'completed') {
-      window.api.voice.stopReminders()
-      window.api.voice.stopSpeaking()
-      prevTaskIndex.current = -1
-    }
-    if (playback.status === 'paused') {
-      window.api.voice.stopReminders()
-    }
-  }, [playback.status])
+    window.api.voice.stopSpeaking()
+    prevTaskIndex.current = -1
+  }
+  if (playback.status === 'paused') {
+    window.api.voice.stopReminders()
+  }
+}, [playback.status])
 ```
 
 **Step 3: Add VoiceStatusBar to the JSX**
@@ -1298,11 +1337,11 @@ Inside `App()`, after the `usePlayback` call (after line 14), add:
 In the main panel column, add `VoiceStatusBar` after the task list `div` (after the `</div>` closing the `overflow-y-auto` div, around line 155), but still inside the `<>` fragment:
 
 ```tsx
-            <VoiceStatusBar
-              voiceState={voiceState}
-              isPlaybackActive={isActive}
-              onStartListening={startListening}
-            />
+<VoiceStatusBar
+  voiceState={voiceState}
+  isPlaybackActive={isActive}
+  onStartListening={startListening}
+/>
 ```
 
 **Step 4: Run typecheck**
@@ -1313,6 +1352,7 @@ Expected: PASS
 **Step 5: Verify manually**
 
 Run: `pnpm dev`
+
 - Create a track with a short task (e.g., 10 seconds)
 - Start the track
 - Verify: macOS says "Starting [task name]"
@@ -1336,6 +1376,7 @@ git commit -m "feat(voice): integrate voice layer into App with TTS announcement
 **Step 1: Verify TTS announcements**
 
 Run: `pnpm dev`
+
 - Create a track with 2 tasks (set duration to 15 seconds each for quick testing)
 - Start the track
 - Expected: hear "Starting [first task name]"
@@ -1347,6 +1388,7 @@ Run: `pnpm dev`
 **Step 2: Verify voice commands (requires whisper + sox)**
 
 If whisper and sox binaries are available:
+
 - Start a track
 - Press `Control+Space`
 - Status bar should show "Listening..."
@@ -1396,6 +1438,7 @@ git commit -m "fix(voice): adjustments from end-to-end verification"
 ## Summary of Files
 
 ### New files (7):
+
 - `src/main/voice/tts-provider.interface.ts` — ITtsProvider contract
 - `src/main/voice/stt-provider.interface.ts` — ISttProvider contract
 - `src/main/voice/say-tts.provider.ts` — macOS `say` implementation
@@ -1407,6 +1450,7 @@ git commit -m "fix(voice): adjustments from end-to-end verification"
 - `src/renderer/src/components/VoiceStatusBar.tsx` — bottom status bar
 
 ### Modified files (7):
+
 - `src/shared/ipc.ts` — VOICE_CHANNELS, voice types, TimerAddTimeRequest
 - `src/main/services/timer.service.ts` — addTime() method
 - `src/main/ipc/timer.handlers.ts` — timer:addTime handler
@@ -1420,6 +1464,7 @@ git commit -m "fix(voice): adjustments from end-to-end verification"
 ### No new npm dependencies required.
 
 ### Prerequisites for full STT testing:
+
 - `brew install sox` (for `rec` command used by WhisperSttProvider)
 - Download `whisper-cli` binary to `resources/whisper/whisper-cli`
 - Download `ggml-tiny.en.bin` model to `resources/whisper/ggml-tiny.en.bin`

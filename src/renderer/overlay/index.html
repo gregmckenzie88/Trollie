@@ -34,10 +34,26 @@
         position: fixed;
         inset: 0;
         background:
-          radial-gradient(ellipse 60% 10% at 50% 0%,   oklch(0.65 0.15 280 / 0.6) 0%, transparent 100%),
-          radial-gradient(ellipse 60% 10% at 50% 100%, oklch(0.65 0.15 280 / 0.6) 0%, transparent 100%),
-          radial-gradient(ellipse 10% 60% at 0%   50%, oklch(0.65 0.15 280 / 0.6) 0%, transparent 100%),
-          radial-gradient(ellipse 10% 60% at 100% 50%, oklch(0.65 0.15 280 / 0.6) 0%, transparent 100%);
+          radial-gradient(
+            ellipse 60% 10% at 50% 0%,
+            oklch(0.65 0.15 280 / 0.6) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 60% 10% at 50% 100%,
+            oklch(0.65 0.15 280 / 0.6) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 10% 60% at 0% 50%,
+            oklch(0.65 0.15 280 / 0.6) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 10% 60% at 100% 50%,
+            oklch(0.65 0.15 280 / 0.6) 0%,
+            transparent 100%
+          );
         opacity: 0;
         will-change: opacity;
         transition: opacity 300ms ease-in-out;
@@ -45,6 +61,18 @@
 
       #glow.visible {
         opacity: 1;
+      }
+
+      #glow.glow-off {
+        opacity: 0 !important;
+      }
+
+      #glow.glow-subtle {
+        filter: saturate(0.4) brightness(0.5);
+      }
+
+      #glow.glow-vivid {
+        filter: saturate(1.4) brightness(1.5);
       }
     </style>
   </head>

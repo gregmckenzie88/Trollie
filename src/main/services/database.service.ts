@@ -12,8 +12,12 @@ import type {
   TaskReorderRequest,
   SessionCreateRequest,
   SessionEndRequest,
-  SessionGetRequest
+  SessionGetRequest,
+  TrackStats,
+  AppSettings,
+  GlowIntensity
 } from '../../shared/ipc'
+import { DEFAULT_SETTINGS } from '../../shared/ipc'
 import type { Soundscape } from '../../shared/ipc'
 
 interface TrackRow {
@@ -89,6 +93,11 @@ const SCHEMA = `
   );
 
   CREATE INDEX IF NOT EXISTS idx_stl_session ON session_task_log(session_id);
+
+  CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
 `
 
 export class DatabaseService {
@@ -231,6 +240,72 @@ export class DatabaseService {
       .prepare('UPDATE sessions SET ended_at = ?, completed = ?, tasks_completed = ? WHERE id = ?')
       .run(now, req.completed ? 1 : 0, req.tasksCompleted, req.id)
     return this.getSession({ id: req.id })
+  }
+
+  // ─── Stats ──────────────────────────────────────────────────────────────
+
+  getTrackStats(req: { trackId: number }): TrackStats {
+    const row = this.db
+      .prepare(
+        `SELECT
+           COUNT(*)                                                        AS total_sessions,
+           COALESCE(SUM(CASE WHEN completed = 1 THEN 1 ELSE 0 END), 0)   AS completed_count,
+           AVG(
+             CASE WHEN completed = 1 AND ended_at IS NOT NULL
+                  THEN (ended_at - started_at) / 1000.0
+                  ELSE NULL
+             END
+           )                                                              AS avg_actual_sec
+         FROM sessions
+         WHERE track_id = ?`
+      )
+      .get(req.trackId) as {
+      total_sessions: number
+      completed_count: number
+      avg_actual_sec: number | null
+    }
+
+    return {
+      totalSessions: row.total_sessions,
+      completedCount: row.completed_count,
+      abandonedCount: row.total_sessions - row.completed_count,
+      avgActualSec: row.avg_actual_sec
+    }
+  }
+
+  // ─── Settings ──────────────────────────────────────────────────────────
+
+  getSettings(): AppSettings {
+    const rows = this.db.prepare('SELECT key, value FROM settings').all() as {
+      key: string
+      value: string
+    }[]
+
+    const map = Object.fromEntries(rows.map((r) => [r.key, r.value]))
+
+    return {
+      reminderIntervalMin:
+        map['reminderIntervalMin'] !== undefined
+          ? Number(map['reminderIntervalMin'])
+          : DEFAULT_SETTINGS.reminderIntervalMin,
+      audioVolume:
+        map['audioVolume'] !== undefined
+          ? Number(map['audioVolume'])
+          : DEFAULT_SETTINGS.audioVolume,
+      glowIntensity: (map['glowIntensity'] as GlowIntensity) ?? DEFAULT_SETTINGS.glowIntensity
+    }
+  }
+
+  saveSettings(settings: AppSettings): void {
+    const upsert = this.db.prepare(
+      'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+    )
+    const save = this.db.transaction(() => {
+      upsert.run('reminderIntervalMin', String(settings.reminderIntervalMin))
+      upsert.run('audioVolume', String(settings.audioVolume))
+      upsert.run('glowIntensity', settings.glowIntensity)
+    })
+    save()
   }
 
   // ─── Private ─────────────────────────────────────────────────────────────

@@ -43,8 +43,18 @@ export class WhisperSttProvider implements ISttProvider {
   private record(wavPath: string, maxDurationMs: number): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.recordProc = spawn('rec', [
-        '-r', '16000', '-c', '1', '-e', 'signed', '-b', '16',
-        wavPath, 'trim', '0', String(maxDurationMs / 1000)
+        '-r',
+        '16000',
+        '-c',
+        '1',
+        '-e',
+        'signed',
+        '-b',
+        '16',
+        wavPath,
+        'trim',
+        '0',
+        String(maxDurationMs / 1000)
       ])
       this.recordProc.on('close', (code) => {
         this.recordProc = null
@@ -61,10 +71,13 @@ export class WhisperSttProvider implements ISttProvider {
     return new Promise<string>((resolve, reject) => {
       let stdout = ''
       this.whisperProc = spawn(this.whisperBinPath, [
-        '-m', this.modelPath,
-        '-f', wavPath,
+        '-m',
+        this.modelPath,
+        '-f',
+        wavPath,
         '--no-timestamps',
-        '-l', 'en'
+        '-l',
+        'en'
       ])
       this.whisperProc.stdout?.on('data', (d: Buffer) => {
         stdout += d.toString()

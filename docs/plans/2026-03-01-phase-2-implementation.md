@@ -15,6 +15,7 @@
 ## Task 1: Install Dependencies
 
 **Files:**
+
 - Modify: `package.json` (via pnpm)
 
 **Step 1: Install all renderer dependencies**
@@ -53,6 +54,7 @@ git commit -m "chore: add Phase 2 UI dependencies"
 ## Task 2: Wire Tailwind Into the Build
 
 **Files:**
+
 - Modify: `electron.vite.config.ts` (add tailwindcss plugin)
 - Modify: `src/renderer/src/assets/main.css` (replace with Tailwind + CSS vars)
 - Modify: `src/renderer/index.html` (add `class="dark"`)
@@ -90,7 +92,7 @@ export default defineConfig({
 Replace the entire contents of `src/renderer/src/assets/main.css` with:
 
 ```css
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-background: oklch(0.145 0.004 285.82);
@@ -142,7 +144,7 @@ The `@theme` block is Tailwind v4's way to define custom design tokens. These ar
 In `src/renderer/index.html`, change line 2:
 
 ```html
-<html lang="en" class="dark">
+<html lang="en" class="dark"></html>
 ```
 
 **Step 4: Verify Tailwind is working**
@@ -173,6 +175,7 @@ git commit -m "feat: wire Tailwind v4 into renderer build with dark theme"
 ## Task 3: Create Utility and UI Primitives
 
 **Files:**
+
 - Create: `src/renderer/src/lib/utils.ts`
 - Create: `src/renderer/src/components/ui/button.tsx`
 - Create: `src/renderer/src/components/ui/input.tsx`
@@ -213,8 +216,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors',
           'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
           'disabled:pointer-events-none disabled:opacity-50',
-          variant === 'default' &&
-            'bg-primary text-primary-foreground shadow hover:bg-primary/90',
+          variant === 'default' && 'bg-primary text-primary-foreground shadow hover:bg-primary/90',
           variant === 'ghost' && 'hover:bg-accent hover:text-accent-foreground',
           variant === 'destructive' &&
             'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
@@ -383,6 +385,7 @@ git commit -m "feat: add shadcn-style UI primitives (Button, Input, Select)"
 ## Task 4: Create TrackSidebar Component
 
 **Files:**
+
 - Create: `src/renderer/src/components/TrackSidebar.tsx`
 
 **Step 1: Create the component**
@@ -507,6 +510,7 @@ export function TrackSidebar({
 ```
 
 Key behaviors:
+
 - Single-click selects track
 - Double-click on name starts inline rename
 - Rename commits on blur/Enter, cancels on Escape
@@ -533,6 +537,7 @@ git commit -m "feat: add TrackSidebar component with create/rename/delete"
 ## Task 5: Create TaskRow Component
 
 **Files:**
+
 - Create: `src/renderer/src/components/TaskRow.tsx`
 
 **Step 1: Create the component**
@@ -676,6 +681,7 @@ export function TaskRow({ task, onUpdate, onDelete }: TaskRowProps): React.JSX.E
 ```
 
 Key behaviors:
+
 - Local state for name and duration decouples typing from IPC. Commits on blur/Enter.
 - Duration shows minutes, converts to/from seconds on commit.
 - Soundscape select fires `onUpdate` immediately on change (no blur concept).
@@ -704,6 +710,7 @@ git commit -m "feat: add TaskRow with inline editing and drag-and-drop"
 ## Task 6: Create TaskList Component
 
 **Files:**
+
 - Create: `src/renderer/src/components/TaskList.tsx`
 
 **Step 1: Create the component**
@@ -733,7 +740,10 @@ import { TaskRow } from './TaskRow'
 interface TaskListProps {
   tasks: Task[]
   onAdd: () => void
-  onUpdate: (id: number, patch: { name?: string; durationSec?: number; soundscape?: Soundscape }) => void
+  onUpdate: (
+    id: number,
+    patch: { name?: string; durationSec?: number; soundscape?: Soundscape }
+  ) => void
   onDelete: (id: number) => void
   onReorder: (orderedIds: number[]) => void
 }
@@ -788,6 +798,7 @@ export function TaskList({
 ```
 
 Key behaviors:
+
 - `PointerSensor` with `distance: 8` activation constraint prevents accidental drags when clicking to edit fields.
 - `arrayMove` from `@dnd-kit/sortable` handles index shifting correctly.
 - Passes `orderedIds` (not full task objects) to parent — matches the `TaskReorderRequest` shape.
@@ -812,6 +823,7 @@ git commit -m "feat: add TaskList with drag-and-drop reordering"
 ## Task 7: Replace App.tsx — Wire Everything Together
 
 **Files:**
+
 - Modify: `src/renderer/src/App.tsx` (full replacement)
 
 **Step 1: Replace App.tsx with the full implementation**

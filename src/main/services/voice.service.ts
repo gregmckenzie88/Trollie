@@ -21,6 +21,9 @@ export class VoiceService {
   private currentTaskName = ''
   private currentRemainingSec = 0
 
+  // Configurable reminder interval
+  private reminderIntervalMs = 5 * 60 * 1000
+
   // STT state
   private sttState: SttLifecycle = 'idle'
   private readonly PTT_MAX_DURATION_MS = 8000
@@ -73,10 +76,16 @@ export class VoiceService {
     this.reminderIntervalId = setInterval(() => {
       const mins = Math.ceil(this.currentRemainingSec / 60)
       const plural = mins !== 1 ? 's' : ''
-      this.speak(
-        `You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`
-      )
-    }, 5 * 60 * 1000)
+      this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
+    }, this.reminderIntervalMs)
+  }
+
+  setReminderInterval(minutes: number): void {
+    this.reminderIntervalMs = minutes * 60 * 1000
+    // If reminders are actively running, restart them with the new interval
+    if (this.reminderIntervalId !== null) {
+      this.startReminders(this.currentTaskName, this.currentRemainingSec)
+    }
   }
 
   updateReminderContext(taskName: string, remainingSec: number): void {

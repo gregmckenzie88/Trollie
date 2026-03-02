@@ -1,4 +1,13 @@
-import { app, shell, BrowserWindow, ipcMain, nativeTheme, globalShortcut, screen } from 'electron'
+import {
+  app,
+  shell,
+  BrowserWindow,
+  ipcMain,
+  nativeTheme,
+  globalShortcut,
+  screen,
+  Menu
+} from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { DatabaseService } from './services/database.service'
@@ -11,14 +20,25 @@ import { WhisperSttProvider } from './voice/whisper-stt.provider'
 import { registerVoiceHandlers } from './ipc/voice.handlers'
 import { OverlayService } from './services/overlay.service'
 import { registerOverlayHandlers } from './ipc/overlay.handlers'
+import { registerSettingsHandlers } from './ipc/settings.handlers'
 
 let db: DatabaseService
 let mainWindow: BrowserWindow | null = null
 const timer = new TimerService()
 const ttsProvider = new SayTtsProvider()
 const sttProvider = new WhisperSttProvider(
-  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'whisper-cli'),
-  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'whisper', 'ggml-tiny.en.bin')
+  join(
+    app.isPackaged ? process.resourcesPath : app.getAppPath(),
+    'resources',
+    'whisper',
+    'whisper-cli'
+  ),
+  join(
+    app.isPackaged ? process.resourcesPath : app.getAppPath(),
+    'resources',
+    'whisper',
+    'ggml-tiny.en.bin'
+  )
 )
 const voice = new VoiceService(ttsProvider, sttProvider)
 const overlay = new OverlayService()
@@ -78,10 +98,83 @@ app.whenReady().then(() => {
   registerTimerHandlers(timer)
   registerVoiceHandlers(voice)
   registerOverlayHandlers(overlay)
+  registerSettingsHandlers(db, voice, overlay)
+
+  // Apply persisted settings to services on startup
+  const initialSettings = db.getSettings()
+  voice.setReminderInterval(initialSettings.reminderIntervalMin)
+  overlay.setGlowIntensity(initialSettings.glowIntensity)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
+
+  // Application menu — claims Cmd+N and Cmd+T accelerators so
+  // the browser/Electron defaults don't intercept them
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'Trollie',
+      submenu: [
+        { role: 'about' },
+        { type: 'separator' },
+        { role: 'hide' },
+        { role: 'hideOthers' },
+        { role: 'unhide' },
+        { type: 'separator' },
+        { role: 'quit' }
+      ]
+    },
+    {
+      label: 'File',
+      submenu: [
+        {
+          label: 'New Track',
+          accelerator: 'CmdOrCtrl+T',
+          click: (): void => {
+            // Handled by renderer keydown — menu entry claims the accelerator
+          }
+        },
+        {
+          label: 'New Task',
+          accelerator: 'CmdOrCtrl+N',
+          click: (): void => {
+            // Handled by renderer keydown — menu entry claims the accelerator
+          }
+        }
+      ]
+    },
+    {
+      label: 'Edit',
+      submenu: [
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'selectAll' }
+      ]
+    },
+    {
+      label: 'View',
+      submenu: [
+        { role: 'reload' },
+        { role: 'forceReload' },
+        { role: 'toggleDevTools' },
+        { type: 'separator' },
+        { role: 'resetZoom' },
+        { role: 'zoomIn' },
+        { role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' }
+      ]
+    },
+    {
+      label: 'Window',
+      submenu: [{ role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'front' }]
+    }
+  ])
+  Menu.setApplicationMenu(menu)
 
   createWindow()
 

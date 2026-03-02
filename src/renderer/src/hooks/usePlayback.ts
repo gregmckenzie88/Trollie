@@ -265,7 +265,14 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
 
   const isLocked = state.status !== 'idle' && state.status !== 'completed'
 
-  const controls: PlaybackControls = { start, pause, resume, stop: stopPlayback, skipToNext, addTime }
+  const controls: PlaybackControls = {
+    start,
+    pause,
+    resume,
+    stop: stopPlayback,
+    skipToNext,
+    addTime
+  }
 
   return { state, controls, isLocked }
 }

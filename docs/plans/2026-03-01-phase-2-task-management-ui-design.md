@@ -48,33 +48,33 @@ Sidebar (224px) + main area. Left sidebar shows track list. Main area shows sele
 
 **Modify (4 files)**:
 
-| File | Change |
-|------|--------|
-| `electron.vite.config.ts` | Add `@tailwindcss/vite` plugin to renderer |
+| File                               | Change                                         |
+| ---------------------------------- | ---------------------------------------------- |
+| `electron.vite.config.ts`          | Add `@tailwindcss/vite` plugin to renderer     |
 | `src/renderer/src/assets/main.css` | Replace with Tailwind import + shadcn CSS vars |
-| `src/renderer/src/App.tsx` | Full replacement — layout shell + state owner |
-| `src/renderer/index.html` | Add `class="dark"` to `<html>` |
+| `src/renderer/src/App.tsx`         | Full replacement — layout shell + state owner  |
+| `src/renderer/index.html`          | Add `class="dark"` to `<html>`                 |
 
 **Create (7 files)**:
 
-| File | Purpose |
-|------|---------|
-| `src/renderer/src/lib/utils.ts` | `cn()` utility (clsx + tailwind-merge) |
-| `src/renderer/src/components/ui/button.tsx` | shadcn-style Button |
-| `src/renderer/src/components/ui/input.tsx` | shadcn-style Input |
-| `src/renderer/src/components/ui/select.tsx` | Radix-based Select |
-| `src/renderer/src/components/TrackSidebar.tsx` | Track list with create/rename/delete |
-| `src/renderer/src/components/TaskList.tsx` | DnD container + add task button |
-| `src/renderer/src/components/TaskRow.tsx` | Draggable task row with inline editing |
+| File                                           | Purpose                                |
+| ---------------------------------------------- | -------------------------------------- |
+| `src/renderer/src/lib/utils.ts`                | `cn()` utility (clsx + tailwind-merge) |
+| `src/renderer/src/components/ui/button.tsx`    | shadcn-style Button                    |
+| `src/renderer/src/components/ui/input.tsx`     | shadcn-style Input                     |
+| `src/renderer/src/components/ui/select.tsx`    | Radix-based Select                     |
+| `src/renderer/src/components/TrackSidebar.tsx` | Track list with create/rename/delete   |
+| `src/renderer/src/components/TaskList.tsx`     | DnD container + add task button        |
+| `src/renderer/src/components/TaskRow.tsx`      | Draggable task row with inline editing |
 
 ### Component Responsibilities
 
-| Component | Responsibility |
-|-----------|---------------|
-| `App.tsx` | State owner (tracks, selectedTrackId, tasks). All handlers. Layout shell. |
-| `TrackSidebar` | Track list. Single-click selects, double-click renames, hover reveals delete. |
-| `TaskList` | DnD context (`@dnd-kit`). Renders `TaskRow` items + "Add task" button. |
-| `TaskRow` | Single draggable row. Inline edit name/duration. Dropdown soundscape. Delete on hover. |
+| Component      | Responsibility                                                                         |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `App.tsx`      | State owner (tracks, selectedTrackId, tasks). All handlers. Layout shell.              |
+| `TrackSidebar` | Track list. Single-click selects, double-click renames, hover reveals delete.          |
+| `TaskList`     | DnD context (`@dnd-kit`). Renders `TaskRow` items + "Add task" button.                 |
+| `TaskRow`      | Single draggable row. Inline edit name/duration. Dropdown soundscape. Delete on hover. |
 
 ---
 
@@ -103,11 +103,11 @@ App.tsx
 
 ## Task Fields
 
-| Field | Input | Commit trigger | Storage |
-|-------|-------|----------------|---------|
-| Name | Text `<Input>` | Blur or Enter | `string` |
-| Duration | Number `<Input>` | Blur or Enter | Minutes in UI, `durationSec` in DB (x60) |
-| Soundscape | `<Select>` dropdown | onChange (immediate) | `Soundscape` type |
+| Field      | Input               | Commit trigger       | Storage                                  |
+| ---------- | ------------------- | -------------------- | ---------------------------------------- |
+| Name       | Text `<Input>`      | Blur or Enter        | `string`                                 |
+| Duration   | Number `<Input>`    | Blur or Enter        | Minutes in UI, `durationSec` in DB (x60) |
+| Soundscape | `<Select>` dropdown | onChange (immediate) | `Soundscape` type                        |
 
 Soundscape options: None, Brown Noise, Rain, Waves, Fire, Electronic.
 
@@ -115,12 +115,12 @@ Soundscape options: None, Brown Noise, Rain, Waves, Fire, Electronic.
 
 ## Track Interactions
 
-| Action | Trigger | Behavior |
-|--------|---------|----------|
-| Select | Single-click | Sets `selectedTrackId`, loads tasks |
-| Rename | Double-click name | Inline edit, commit on blur/Enter, cancel on Escape |
-| Create | Click `+` button | Creates "New Track", auto-selects |
-| Delete | Click trash icon (hover) | Deletes track + cascaded tasks, reselects |
+| Action | Trigger                  | Behavior                                            |
+| ------ | ------------------------ | --------------------------------------------------- |
+| Select | Single-click             | Sets `selectedTrackId`, loads tasks                 |
+| Rename | Double-click name        | Inline edit, commit on blur/Enter, cancel on Escape |
+| Create | Click `+` button         | Creates "New Track", auto-selects                   |
+| Delete | Click trash icon (hover) | Deletes track + cascaded tasks, reselects           |
 
 ---
 

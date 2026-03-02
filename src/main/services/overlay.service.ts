@@ -2,13 +2,18 @@ import { app, BrowserWindow, screen } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { OVERLAY_CHANNELS } from '../../shared/ipc'
-import type { OverlayVisibilityPayload } from '../../shared/ipc'
+import type {
+  OverlayVisibilityPayload,
+  OverlayGlowIntensityPayload,
+  GlowIntensity
+} from '../../shared/ipc'
 
 export class OverlayService {
   private window: BrowserWindow | null = null
   private currentlyVisible = false
   private ready = false
   private pendingVisible: boolean | null = null
+  private currentGlowIntensity: GlowIntensity = 'normal'
 
   create(): void {
     if (this.window && !this.window.isDestroyed()) return
@@ -73,6 +78,7 @@ export class OverlayService {
         this.sendVisibility(this.pendingVisible)
         this.pendingVisible = null
       }
+      this.sendGlowIntensity(this.currentGlowIntensity)
     })
 
     this.window.webContents.once('did-fail-load', (_event, code, desc) => {
@@ -118,6 +124,12 @@ export class OverlayService {
     })
   }
 
+  setGlowIntensity(intensity: GlowIntensity): void {
+    this.currentGlowIntensity = intensity
+    if (!this.window || this.window.isDestroyed() || !this.ready) return
+    this.sendGlowIntensity(intensity)
+  }
+
   destroy(): void {
     if (this.window && !this.window.isDestroyed()) {
       this.window.destroy()
@@ -132,5 +144,11 @@ export class OverlayService {
     if (!this.window || this.window.isDestroyed()) return
     const payload: OverlayVisibilityPayload = { visible }
     this.window.webContents.send(OVERLAY_CHANNELS.SET_VISIBILITY, payload)
+  }
+
+  private sendGlowIntensity(intensity: GlowIntensity): void {
+    if (!this.window || this.window.isDestroyed()) return
+    const payload: OverlayGlowIntensityPayload = { intensity }
+    this.window.webContents.send(OVERLAY_CHANNELS.SET_GLOW_INTENSITY, payload)
   }
 }

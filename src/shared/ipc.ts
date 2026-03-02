@@ -17,7 +17,8 @@ export const DB_CHANNELS = {
 
   SESSION_CREATE: 'db:session:create',
   SESSION_END: 'db:session:end',
-  SESSION_GET: 'db:session:get'
+  SESSION_GET: 'db:session:get',
+  SESSION_GET_TRACK_STATS: 'db:session:getTrackStats'
 } as const
 
 export const TIMER_CHANNELS = {
@@ -147,6 +148,17 @@ export interface SessionGetRequest {
   id: number
 }
 
+export interface SessionGetTrackStatsRequest {
+  trackId: number
+}
+
+export interface TrackStats {
+  totalSessions: number
+  completedCount: number
+  abandonedCount: number
+  avgActualSec: number | null
+}
+
 // Timer
 export interface TimerStartRequest {
   durationSec: number
@@ -230,6 +242,7 @@ export interface TimerAddTimeRequest {
 export const OVERLAY_CHANNELS = {
   // Main → Overlay renderer (push via webContents.send)
   SET_VISIBILITY: 'overlay:setVisibility',
+  SET_GLOW_INTENSITY: 'overlay:setGlowIntensity',
   // Renderer → Main (invoke/handle)
   REPORT_STATUS: 'overlay:reportStatus'
 } as const
@@ -242,4 +255,37 @@ export interface OverlayVisibilityPayload {
 
 export interface OverlayReportStatusRequest {
   status: 'idle' | 'playing' | 'paused' | 'buffering' | 'completed'
+}
+
+export interface OverlayGlowIntensityPayload {
+  intensity: GlowIntensity
+}
+
+// ─── Settings IPC Channels ──────────────────────────────────────────────────
+
+export const SETTINGS_CHANNELS = {
+  GET: 'settings:get',
+  SAVE: 'settings:save'
+} as const
+
+// ─── Settings Domain Types ──────────────────────────────────────────────────
+
+export type GlowIntensity = 'off' | 'subtle' | 'normal' | 'vivid'
+
+export interface AppSettings {
+  reminderIntervalMin: number
+  audioVolume: number
+  glowIntensity: GlowIntensity
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  reminderIntervalMin: 5,
+  audioVolume: 0.7,
+  glowIntensity: 'normal'
+}
+
+// ─── Settings Request Types ─────────────────────────────────────────────────
+
+export interface SettingsSaveRequest {
+  settings: AppSettings
 }
