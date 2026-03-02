@@ -6,6 +6,7 @@ import { PlaybackControls } from './components/PlaybackControls'
 import { TrackStatsBar } from './components/TrackStatsBar'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Button } from './components/ui/button'
+import { Settings } from 'lucide-react'
 import { usePlayback } from './hooks/usePlayback'
 import { useVoice, type VoiceCallbacks } from './hooks/useVoice'
 import { useKeyboardShortcuts, type ShortcutCallbacks } from './hooks/useKeyboardShortcuts'
@@ -112,14 +113,18 @@ function App(): React.JSX.Element {
     }
   }, [playback.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Load tracks on mount
+  // Load tracks on mount, restoring the last viewed track if available
   useEffect(() => {
-    window.api.db.getAllTracks().then((res) => {
-      if (res.ok && res.data) {
-        setTracks(res.data)
-        if (res.data.length > 0) setSelectedTrackId(res.data[0].id)
+    Promise.all([window.api.db.getAllTracks(), window.api.settings.getLastTrack()]).then(
+      ([tracksRes, lastTrackRes]) => {
+        if (tracksRes.ok && tracksRes.data) {
+          setTracks(tracksRes.data)
+          const lastId = lastTrackRes.ok ? lastTrackRes.data : null
+          const match = lastId != null && tracksRes.data.some((t) => t.id === lastId)
+          setSelectedTrackId(match ? lastId! : (tracksRes.data[0]?.id ?? null))
+        }
       }
-    })
+    )
   }, [])
 
   // Load tasks and stats when selected track changes
@@ -153,6 +158,7 @@ function App(): React.JSX.Element {
     if (!res.ok || !res.data) return
     setTracks((prev) => [res.data!, ...prev])
     setSelectedTrackId(res.data.id)
+    window.api.settings.setLastTrack(res.data.id)
   }, [])
 
   const handleRenameTrack = async (id: number, name: string): Promise<void> => {
@@ -175,6 +181,7 @@ function App(): React.JSX.Element {
   const handleSelectTrack = (id: number): void => {
     // usePlayback auto-stops when trackId changes
     setSelectedTrackId(id)
+    window.api.settings.setLastTrack(id)
   }
 
   // ─── Task handlers ─────────────────────────────────────────────────────────
@@ -241,7 +248,6 @@ function App(): React.JSX.Element {
         onCreate={handleCreateTrack}
         onRename={handleRenameTrack}
         onDelete={handleDeleteTrack}
-        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <div className="flex flex-col flex-1 min-w-0">
@@ -292,6 +298,16 @@ function App(): React.JSX.Element {
           </div>
         )}
       </div>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="fixed bottom-3 right-3 z-40"
+        onClick={() => setSettingsOpen(true)}
+        title="Settings"
+      >
+        <Settings className="h-4 w-4 text-muted-foreground" />
+      </Button>
 
       <SettingsPanel
         key={settingsOpen ? 'open' : 'closed'}

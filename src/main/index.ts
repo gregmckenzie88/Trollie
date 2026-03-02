@@ -91,6 +91,12 @@ function createWindow(): void {
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.trolley.trollie')
 
+  app.setAboutPanelOptions({
+    applicationName: 'Trollie',
+    applicationVersion: app.getVersion(),
+    copyright: '© 2026 Trolley'
+  })
+
   db = new DatabaseService()
 
   ipcMain.handle('ping', () => 'pong')

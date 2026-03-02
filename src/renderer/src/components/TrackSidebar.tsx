@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Plus, Trash2, Settings } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import type { Track } from '../../../shared/ipc'
 import { Button } from './ui/button'
 import { cn } from '@renderer/lib/utils'
@@ -11,7 +11,6 @@ interface TrackSidebarProps {
   onCreate: () => void
   onRename: (id: number, name: string) => void
   onDelete: (id: number) => void
-  onOpenSettings: () => void
 }
 
 export function TrackSidebar({
@@ -20,8 +19,7 @@ export function TrackSidebar({
   onSelect,
   onCreate,
   onRename,
-  onDelete,
-  onOpenSettings
+  onDelete
 }: TrackSidebarProps): React.JSX.Element {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editingName, setEditingName] = useState('')
@@ -118,12 +116,6 @@ export function TrackSidebar({
             No tracks yet. Click + to create one.
           </p>
         )}
-      </div>
-
-      <div className="border-t border-border px-3 py-2 flex justify-end">
-        <Button variant="ghost" size="icon" onClick={onOpenSettings} title="Settings">
-          <Settings className="h-4 w-4 text-muted-foreground" />
-        </Button>
       </div>
     </div>
   )

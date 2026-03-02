@@ -74,7 +74,7 @@ export class VoiceService {
     this.currentTaskName = taskName
     this.currentRemainingSec = remainingSec
     this.reminderIntervalId = setInterval(() => {
-      const mins = Math.ceil(this.currentRemainingSec / 60)
+      const mins = Math.round(this.currentRemainingSec / 60)
       const plural = mins !== 1 ? 's' : ''
       this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
     }, this.reminderIntervalMs)

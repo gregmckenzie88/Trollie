@@ -28,4 +28,12 @@ export function registerSettingsHandlers(
       overlay.setGlowIntensity(req.settings.glowIntensity)
     })
   )
+
+  ipcMain.handle(SETTINGS_CHANNELS.GET_LAST_TRACK, () =>
+    wrap<number | null>(() => db.getLastViewedTrackId())
+  )
+
+  ipcMain.handle(SETTINGS_CHANNELS.SET_LAST_TRACK, (_, trackId: number) =>
+    wrap(() => db.setLastViewedTrackId(trackId))
+  )
 }

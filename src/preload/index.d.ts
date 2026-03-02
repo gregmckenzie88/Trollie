@@ -79,6 +79,8 @@ export interface TrollieAPI {
   settings: {
     get(): Promise<IpcResult<AppSettings>>
     save(req: SettingsSaveRequest): Promise<IpcResult<void>>
+    getLastTrack(): Promise<IpcResult<number | null>>
+    setLastTrack(trackId: number): Promise<IpcResult<void>>
   }
 }
 

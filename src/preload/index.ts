@@ -133,7 +133,11 @@ const api = {
   settings: {
     get: (): Promise<IpcResult<AppSettings>> => ipcRenderer.invoke(SETTINGS_CHANNELS.GET),
     save: (req: SettingsSaveRequest): Promise<IpcResult<void>> =>
-      ipcRenderer.invoke(SETTINGS_CHANNELS.SAVE, req)
+      ipcRenderer.invoke(SETTINGS_CHANNELS.SAVE, req),
+    getLastTrack: (): Promise<IpcResult<number | null>> =>
+      ipcRenderer.invoke(SETTINGS_CHANNELS.GET_LAST_TRACK),
+    setLastTrack: (trackId: number): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(SETTINGS_CHANNELS.SET_LAST_TRACK, trackId)
   }
 }
 

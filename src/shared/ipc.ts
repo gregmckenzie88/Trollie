@@ -265,7 +265,9 @@ export interface OverlayGlowIntensityPayload {
 
 export const SETTINGS_CHANNELS = {
   GET: 'settings:get',
-  SAVE: 'settings:save'
+  SAVE: 'settings:save',
+  GET_LAST_TRACK: 'settings:getLastTrack',
+  SET_LAST_TRACK: 'settings:setLastTrack'
 } as const
 
 // ─── Settings Domain Types ──────────────────────────────────────────────────

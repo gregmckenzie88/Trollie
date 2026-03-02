@@ -308,6 +308,23 @@ export class DatabaseService {
     save()
   }
 
+  // ─── Last Viewed Track ─────────────────────────────────────────────────
+
+  getLastViewedTrackId(): number | null {
+    const row = this.db
+      .prepare("SELECT value FROM settings WHERE key = 'lastViewedTrackId'")
+      .get() as { value: string } | undefined
+    return row ? Number(row.value) : null
+  }
+
+  setLastViewedTrackId(trackId: number): void {
+    this.db
+      .prepare(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      )
+      .run('lastViewedTrackId', String(trackId))
+  }
+
   // ─── Private ─────────────────────────────────────────────────────────────
 
   private getTask(id: number): Task | null {
