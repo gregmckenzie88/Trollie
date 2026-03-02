@@ -6,7 +6,8 @@ import {
   nativeTheme,
   globalShortcut,
   screen,
-  Menu
+  Menu,
+  nativeImage
 } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -43,6 +44,10 @@ const sttProvider = new WhisperSttProvider(
 const voice = new VoiceService(ttsProvider, sttProvider)
 const overlay = new OverlayService()
 
+const appIcon = nativeImage.createFromPath(
+  join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'icon.png')
+)
+
 function createWindow(): void {
   nativeTheme.themeSource = 'dark'
 
@@ -51,6 +56,7 @@ function createWindow(): void {
     height: 800,
     show: false,
     autoHideMenuBar: true,
+    icon: appIcon,
     backgroundColor: '#09090b',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -89,12 +95,16 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  app.name = 'Trollie'
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.setIcon(appIcon)
+  }
   electronApp.setAppUserModelId('com.trolley.trollie')
 
   app.setAboutPanelOptions({
     applicationName: 'Trollie',
     applicationVersion: app.getVersion(),
-    copyright: '© 2026 Trolley'
+    copyright: '© 2026 Trollie'
   })
 
   db = new DatabaseService()

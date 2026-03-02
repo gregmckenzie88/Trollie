@@ -302,7 +302,7 @@ function App(): React.JSX.Element {
       <Button
         variant="ghost"
         size="icon"
-        className="fixed bottom-3 right-3 z-40"
+        className="fixed bottom-3 left-3 z-40"
         onClick={() => setSettingsOpen(true)}
         title="Settings"
       >
