@@ -19,7 +19,7 @@ export const DB_CHANNELS = {
   SESSION_CREATE: 'db:session:create',
   SESSION_END: 'db:session:end',
   SESSION_GET: 'db:session:get',
-  SESSION_GET_TRACK_STATS: 'db:session:getTrackStats'
+  SESSION_GET_GLOBAL_STATS: 'db:session:getGlobalStats'
 } as const
 
 export const TIMER_CHANNELS = {
@@ -152,10 +152,6 @@ export interface SessionEndRequest {
 
 export interface SessionGetRequest {
   id: number
-}
-
-export interface SessionGetTrackStatsRequest {
-  trackId: number
 }
 
 export interface TrackStats {

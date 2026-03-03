@@ -271,7 +271,7 @@ export class DatabaseService {
 
   // ─── Stats ──────────────────────────────────────────────────────────────
 
-  getTrackStats(req: { trackId: number }): TrackStats {
+  getGlobalStats(): TrackStats {
     const row = this.db
       .prepare(
         `SELECT
@@ -283,10 +283,9 @@ export class DatabaseService {
                   ELSE NULL
              END
            )                                                              AS avg_actual_sec
-         FROM sessions
-         WHERE track_id = ?`
+         FROM sessions`
       )
-      .get(req.trackId) as {
+      .get() as {
       total_sessions: number
       completed_count: number
       avg_actual_sec: number | null

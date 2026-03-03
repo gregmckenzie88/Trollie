@@ -1,6 +1,6 @@
 import { CheckCheck, XCircle, Layers, Clock } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
-import type { TrackStats, Task } from '../../../shared/ipc'
+import type { TrackStats } from '../../../shared/ipc'
 
 function formatDuration(sec: number): string {
   if (sec < 60) return `${Math.round(sec)}s`
@@ -12,7 +12,6 @@ function formatDuration(sec: number): string {
 
 interface TrackStatsBarProps {
   stats: TrackStats | null
-  tasks: Task[]
 }
 
 interface StatChipProps {
@@ -49,9 +48,7 @@ function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): R
   )
 }
 
-export function TrackStatsBar({ stats, tasks }: TrackStatsBarProps): React.JSX.Element {
-  const totalEstimatedSec = tasks.reduce((sum, t) => sum + t.durationSec, 0)
-
+export function TrackStatsBar({ stats }: TrackStatsBarProps): React.JSX.Element {
   if (!stats || stats.totalSessions === 0) {
     return (
       <div className="px-6 py-2 border-b border-border flex items-center bg-muted/30">
@@ -65,7 +62,6 @@ export function TrackStatsBar({ stats, tasks }: TrackStatsBarProps): React.JSX.E
 
   const avgDisplay =
     stats.avgActualSec !== null ? formatDuration(stats.avgActualSec) : '\u2014'
-  const estDisplay = formatDuration(totalEstimatedSec)
 
   return (
     <div className="flex items-center gap-2 px-6 py-2 border-b border-border flex-wrap bg-muted/30">
@@ -88,8 +84,8 @@ export function TrackStatsBar({ stats, tasks }: TrackStatsBarProps): React.JSX.E
       />
       <StatChip
         icon={<Clock className="h-3 w-3" />}
-        label="Avg actual / est"
-        value={`${avgDisplay} / ${estDisplay}`}
+        label="Avg duration"
+        value={avgDisplay}
       />
     </div>
   )

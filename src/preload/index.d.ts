@@ -18,7 +18,6 @@ import type {
   SessionCreateRequest,
   SessionEndRequest,
   SessionGetRequest,
-  SessionGetTrackStatsRequest,
   TimerStartRequest,
   TimerTickPayload,
   TimerCompletePayload,
@@ -53,7 +52,7 @@ export interface TrollieAPI {
     createSession(req: SessionCreateRequest): Promise<IpcResult<Session>>
     endSession(req: SessionEndRequest): Promise<IpcResult<Session | null>>
     getSession(req: SessionGetRequest): Promise<IpcResult<Session | null>>
-    getTrackStats(req: SessionGetTrackStatsRequest): Promise<IpcResult<TrackStats>>
+    getGlobalStats(): Promise<IpcResult<TrackStats>>
   }
   timer: {
     start(req: TimerStartRequest): Promise<IpcResult<void>>

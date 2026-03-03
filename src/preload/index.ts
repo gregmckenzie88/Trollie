@@ -37,7 +37,6 @@ import type {
   VoiceAnnouncementPayload,
   VoiceCommand,
   OverlayReportStatusRequest,
-  SessionGetTrackStatsRequest,
   TrackStats,
   AppSettings,
   SettingsSaveRequest
@@ -74,8 +73,8 @@ const api = {
       ipcRenderer.invoke(DB_CHANNELS.SESSION_END, req),
     getSession: (req: SessionGetRequest): Promise<IpcResult<Session | null>> =>
       ipcRenderer.invoke(DB_CHANNELS.SESSION_GET, req),
-    getTrackStats: (req: SessionGetTrackStatsRequest): Promise<IpcResult<TrackStats>> =>
-      ipcRenderer.invoke(DB_CHANNELS.SESSION_GET_TRACK_STATS, req)
+    getGlobalStats: (): Promise<IpcResult<TrackStats>> =>
+      ipcRenderer.invoke(DB_CHANNELS.SESSION_GET_GLOBAL_STATS)
   },
 
   timer: {

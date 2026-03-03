@@ -12,7 +12,6 @@ import { usePlayback } from './hooks/usePlayback'
 import { useVoice, type VoiceCallbacks } from './hooks/useVoice'
 import { useKeyboardShortcuts, type ShortcutCallbacks } from './hooks/useKeyboardShortcuts'
 import { useSettings } from './hooks/useSettings'
-import { VoiceStatusBar } from './components/VoiceStatusBar'
 
 function App(): React.JSX.Element {
   const [tracks, setTracks] = useState<TrackWithMeta[]>([])
@@ -35,7 +34,7 @@ function App(): React.JSX.Element {
     [controls]
   )
 
-  const { voiceState, startListening, clearAnnouncement } = useVoice(voiceCallbacks)
+  const { voiceState, clearAnnouncement } = useVoice(voiceCallbacks)
 
   // ─── Settings ──────────────────────────────────────────────────────────────
 
@@ -47,15 +46,11 @@ function App(): React.JSX.Element {
   const [trackStats, setTrackStats] = useState<TrackStats | null>(null)
 
   const refreshStats = useCallback(() => {
-    if (selectedTrackId === null) {
-      setTrackStats(null)
-      return
-    }
-    window.api.db.getTrackStats({ trackId: selectedTrackId }).then((res) => {
+    window.api.db.getGlobalStats().then((res) => {
       if (res.ok && res.data) setTrackStats(res.data)
       else setTrackStats(null)
     })
-  }, [selectedTrackId])
+  }, [])
 
   // Announce task start and manage reminders
   const prevTaskIndex = useRef<number>(-1)
@@ -66,7 +61,7 @@ function App(): React.JSX.Element {
     if (playback.currentTaskIndex === prevTaskIndex.current) return
     prevTaskIndex.current = playback.currentTaskIndex
     const minutesLeft = Math.ceil(task.durationSec / 60)
-    window.api.voice.speak({ text: `${task.name}, ${minutesLeft} minutes.` })
+    window.api.voice.speak({ text: `${task.name}, ${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'}.` })
     window.api.voice.startReminders({ taskName: task.name, remainingSec: task.durationSec })
   }, [playback.currentTaskIndex, playback.status, tasks])
 
@@ -139,11 +134,10 @@ function App(): React.JSX.Element {
     )
   }, [])
 
-  // Load tasks and stats when selected track changes
+  // Load tasks when selected track changes
   useEffect(() => {
     if (selectedTrackId === null) {
       setTasks([])
-      setTrackStats(null)
       return
     }
     window.api.db.getTasksByTrack({ trackId: selectedTrackId }).then((res) => {
@@ -153,8 +147,12 @@ function App(): React.JSX.Element {
         setTasks([])
       }
     })
+  }, [selectedTrackId])
+
+  // Load global stats on mount and when sessions end
+  useEffect(() => {
     refreshStats()
-  }, [selectedTrackId, refreshStats])
+  }, [refreshStats])
 
   // Refresh stats when a session ends
   useEffect(() => {
@@ -291,7 +289,7 @@ function App(): React.JSX.Element {
               />
             </div>
 
-            {!isActive && <TrackStatsBar stats={trackStats} tasks={tasks} />}
+            {!isActive && <TrackStatsBar stats={trackStats} />}
 
             {isActive ? (
               <SessionView
@@ -317,14 +315,6 @@ function App(): React.JSX.Element {
               </div>
             )}
 
-            <VoiceStatusBar
-              voiceState={voiceState}
-              isPlaybackActive={isActive}
-              onStartListening={startListening}
-              currentTaskIndex={playback.currentTaskIndex}
-              totalTasks={tasks.length}
-              remainingSec={playback.remainingSec}
-            />
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-8">

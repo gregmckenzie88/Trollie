@@ -18,8 +18,7 @@ import type {
   TaskReorderRequest,
   SessionCreateRequest,
   SessionEndRequest,
-  SessionGetRequest,
-  SessionGetTrackStatsRequest
+  SessionGetRequest
 } from '../../shared/ipc'
 import type { DatabaseService } from '../services/database.service'
 
@@ -76,7 +75,7 @@ export function registerDbHandlers(db: DatabaseService): void {
   ipcMain.handle(DB_CHANNELS.SESSION_GET, (_, req: SessionGetRequest) =>
     wrap<Session | null>(() => db.getSession(req))
   )
-  ipcMain.handle(DB_CHANNELS.SESSION_GET_TRACK_STATS, (_, req: SessionGetTrackStatsRequest) =>
-    wrap<TrackStats>(() => db.getTrackStats(req))
+  ipcMain.handle(DB_CHANNELS.SESSION_GET_GLOBAL_STATS, () =>
+    wrap<TrackStats>(() => db.getGlobalStats())
   )
 }
