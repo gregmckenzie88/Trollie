@@ -189,7 +189,7 @@ export function TaskRow({
 
       <div className="flex items-center gap-1 shrink-0">
         <Input
-          className="w-20 text-right border-transparent bg-transparent focus-visible:border-input"
+          className="w-12 text-center border-transparent bg-transparent focus-visible:border-input [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           type="number"
           min={1}
           max={480}
@@ -227,13 +227,17 @@ export function TaskRow({
             </SelectContent>
           </Select>
         </div>
-        {task.soundscape !== 'none' && !isLocked && (
+        {!isLocked && (
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 shrink-0"
+            className={cn(
+              'h-7 w-7 shrink-0',
+              task.soundscape === 'none' && 'invisible'
+            )}
             onClick={previewing ? stopPreview : startPreview}
             title={previewing ? 'Stop preview' : 'Preview soundscape'}
+            tabIndex={task.soundscape === 'none' ? -1 : undefined}
           >
             {previewing ? (
               <Square className="h-3 w-3" />
