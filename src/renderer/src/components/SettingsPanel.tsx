@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import type { AppSettings, GlowIntensity } from '../../../shared/ipc'
 import { Button } from './ui/button'
@@ -34,21 +33,13 @@ export function SettingsPanel({
   onSave,
   onClose
 }: SettingsPanelProps): React.JSX.Element | null {
-  const [draft, setDraft] = useState<AppSettings>(settings)
-
-  // Sync draft when the panel opens or settings change from async load
-  useEffect(() => {
-    if (open) setDraft(settings)
-  }, [open, settings])
-
   if (!open) return null
 
-  const handleSave = async (): Promise<void> => {
-    await onSave(draft)
-    onClose()
+  const update = (patch: Partial<AppSettings>): void => {
+    onSave({ ...settings, ...patch })
   }
 
-  const volumePct = Math.round(draft.audioVolume * 100)
+  const volumePct = Math.round(settings.audioVolume * 100)
 
   return (
     <div
@@ -73,13 +64,8 @@ export function SettingsPanel({
         <div className="flex flex-col gap-1.5">
           <label className="text-xs text-muted-foreground">Voice reminder frequency</label>
           <Select
-            value={String(draft.reminderIntervalMin)}
-            onValueChange={(v) =>
-              setDraft((prev) => ({
-                ...prev,
-                reminderIntervalMin: Number(v)
-              }))
-            }
+            value={String(settings.reminderIntervalMin)}
+            onValueChange={(v) => update({ reminderIntervalMin: Number(v) })}
           >
             <SelectTrigger>
               <SelectValue />
@@ -106,9 +92,7 @@ export function SettingsPanel({
             max={100}
             step={1}
             value={volumePct}
-            onChange={(e) =>
-              setDraft((prev) => ({ ...prev, audioVolume: Number(e.target.value) / 100 }))
-            }
+            onChange={(e) => update({ audioVolume: Number(e.target.value) / 100 })}
             className="w-full accent-primary h-1.5 cursor-pointer"
           />
         </div>
@@ -117,10 +101,8 @@ export function SettingsPanel({
         <div className="flex flex-col gap-1.5">
           <label className="text-xs text-muted-foreground">Screen edge glow</label>
           <Select
-            value={draft.glowIntensity}
-            onValueChange={(v) =>
-              setDraft((prev) => ({ ...prev, glowIntensity: v as GlowIntensity }))
-            }
+            value={settings.glowIntensity}
+            onValueChange={(v) => update({ glowIntensity: v as GlowIntensity })}
           >
             <SelectTrigger>
               <SelectValue />
@@ -133,15 +115,6 @@ export function SettingsPanel({
               ))}
             </SelectContent>
           </Select>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-1">
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button size="sm" onClick={handleSave}>
-            Save
-          </Button>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
 import { join } from 'path'
+import { is } from '@electron-toolkit/utils'
 import type {
   Track,
   Task,
@@ -104,7 +105,8 @@ export class DatabaseService {
   private db: Database.Database
 
   constructor() {
-    const dbPath = join(app.getPath('userData'), 'trolley.db')
+    const dbName = is.dev ? 'trolley-dev.db' : 'trolley.db'
+    const dbPath = join(app.getPath('userData'), dbName)
     this.db = new Database(dbPath)
     this.db.pragma('journal_mode = WAL')
     this.db.pragma('foreign_keys = ON')

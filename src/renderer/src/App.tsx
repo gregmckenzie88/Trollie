@@ -62,7 +62,8 @@ function App(): React.JSX.Element {
     if (!task) return
     if (playback.currentTaskIndex === prevTaskIndex.current) return
     prevTaskIndex.current = playback.currentTaskIndex
-    window.api.voice.speak({ text: `Starting ${task.name}.` })
+    const minutesLeft = Math.ceil(task.durationSec / 60)
+    window.api.voice.speak({ text: `${task.name}, ${minutesLeft} minutes.` })
     window.api.voice.startReminders({ taskName: task.name, remainingSec: task.durationSec })
   }, [playback.currentTaskIndex, playback.status, tasks])
 

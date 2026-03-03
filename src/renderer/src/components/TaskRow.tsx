@@ -110,7 +110,7 @@ export function TaskRow({
 
       <div className="flex items-center gap-1 shrink-0">
         <Input
-          className="w-14 text-right border-transparent bg-transparent focus-visible:border-input"
+          className="w-20 text-right border-transparent bg-transparent focus-visible:border-input"
           type="number"
           min={1}
           max={480}
