@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Trash2 } from 'lucide-react'
+import { GripVertical, Trash2, Volume2, Play, Square } from 'lucide-react'
+import { audioEngine } from '../services/audio-engine'
 import type { Task, Soundscape } from '../../../shared/ipc'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -22,6 +23,9 @@ interface TaskRowProps {
   isLocked: boolean
   isActive: boolean
   autoFocus?: boolean
+  isPreviewingOther?: boolean
+  onPreviewStart?: () => void
+  onPreviewStop?: () => void
   onUpdate: (patch: { name?: string; durationSec?: number; soundscape?: Soundscape }) => void
   onDelete: () => void
   onAutoFocusConsumed?: () => void
@@ -32,6 +36,9 @@ export function TaskRow({
   isLocked,
   isActive,
   autoFocus,
+  isPreviewingOther,
+  onPreviewStart,
+  onPreviewStop,
   onUpdate,
   onDelete,
   onAutoFocusConsumed
@@ -85,6 +92,46 @@ export function TaskRow({
       setLocalMinutes(String(Math.round(task.durationSec / 60)))
     }
   }
+
+  const [previewing, setPreviewing] = useState(false)
+  const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const stopPreview = useCallback((): void => {
+    if (previewTimeoutRef.current) {
+      clearTimeout(previewTimeoutRef.current)
+      previewTimeoutRef.current = null
+    }
+    audioEngine.stop()
+    setPreviewing(false)
+    onPreviewStop?.()
+  }, [onPreviewStop])
+
+  const startPreview = useCallback((): void => {
+    if (task.soundscape === 'none') return
+    audioEngine.play(task.soundscape)
+    setPreviewing(true)
+    onPreviewStart?.()
+    previewTimeoutRef.current = setTimeout(() => {
+      stopPreview()
+    }, 5000)
+  }, [task.soundscape, onPreviewStart, stopPreview])
+
+  // Stop preview if another row starts previewing
+  useEffect(() => {
+    if (isPreviewingOther && previewing) {
+      stopPreview()
+    }
+  }, [isPreviewingOther, previewing, stopPreview])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (previewTimeoutRef.current) {
+        clearTimeout(previewTimeoutRef.current)
+        audioEngine.stop()
+      }
+    }
+  }, [])
 
   return (
     <div
@@ -140,23 +187,44 @@ export function TaskRow({
         <span className="text-xs text-muted-foreground">min</span>
       </div>
 
-      <div className="w-32 shrink-0">
-        <Select
-          value={task.soundscape}
-          onValueChange={(v) => onUpdate({ soundscape: v as Soundscape })}
-          disabled={isLocked}
-        >
-          <SelectTrigger className="border-transparent bg-transparent focus:border-input">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SOUNDSCAPE_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex items-center gap-1 shrink-0">
+        <Volume2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+        <div className="w-32">
+          <Select
+            value={task.soundscape}
+            onValueChange={(v) => {
+              if (previewing) stopPreview()
+              onUpdate({ soundscape: v as Soundscape })
+            }}
+            disabled={isLocked}
+          >
+            <SelectTrigger className="border-transparent bg-transparent focus:border-input">
+              <SelectValue placeholder="Soundscape" />
+            </SelectTrigger>
+            <SelectContent>
+              {SOUNDSCAPE_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        {task.soundscape !== 'none' && !isLocked && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 shrink-0"
+            onClick={previewing ? stopPreview : startPreview}
+            title={previewing ? 'Stop preview' : 'Preview soundscape'}
+          >
+            {previewing ? (
+              <Square className="h-3 w-3" />
+            ) : (
+              <Play className="h-3 w-3" />
+            )}
+          </Button>
+        )}
       </div>
 
       {!isLocked && (

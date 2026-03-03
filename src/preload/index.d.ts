@@ -27,6 +27,7 @@ import type {
   VoiceUpdateReminderContextRequest,
   VoiceSttStatePayload,
   VoiceTtsStatePayload,
+  VoiceAnnouncementPayload,
   VoiceCommand,
   OverlayReportStatusRequest,
   OverlayVisibilityPayload,
@@ -72,6 +73,7 @@ export interface TrollieAPI {
     onSttState(cb: (payload: VoiceSttStatePayload) => void): () => void
     onTtsState(cb: (payload: VoiceTtsStatePayload) => void): () => void
     onCommandRecognized(cb: (command: VoiceCommand) => void): () => void
+    onAnnouncementText(cb: (payload: VoiceAnnouncementPayload) => void): () => void
   }
   overlay: {
     reportStatus(req: OverlayReportStatusRequest): Promise<IpcResult<void>>

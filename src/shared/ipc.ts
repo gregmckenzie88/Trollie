@@ -191,7 +191,8 @@ export const VOICE_CHANNELS = {
   // Main → Renderer (push via webContents.send)
   STT_STATE: 'voice:sttState',
   TTS_STATE: 'voice:ttsState',
-  COMMAND_RECOGNIZED: 'voice:commandRecognized'
+  COMMAND_RECOGNIZED: 'voice:commandRecognized',
+  ANNOUNCEMENT_TEXT: 'voice:announcementText'
 } as const
 
 // ─── Voice Domain Types ──────────────────────────────────────────────────────
@@ -213,6 +214,10 @@ export interface VoiceSttStatePayload {
 
 export interface VoiceTtsStatePayload {
   state: TtsState
+}
+
+export interface VoiceAnnouncementPayload {
+  text: string
 }
 
 // ─── Voice Request Types ─────────────────────────────────────────────────────

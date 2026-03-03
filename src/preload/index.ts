@@ -33,6 +33,7 @@ import type {
   VoiceUpdateReminderContextRequest,
   VoiceSttStatePayload,
   VoiceTtsStatePayload,
+  VoiceAnnouncementPayload,
   VoiceCommand,
   OverlayReportStatusRequest,
   SessionGetTrackStatsRequest,
@@ -122,6 +123,11 @@ const api = {
       const handler = (_: Electron.IpcRendererEvent, cmd: VoiceCommand): void => cb(cmd)
       ipcRenderer.on(VOICE_CHANNELS.COMMAND_RECOGNIZED, handler)
       return () => ipcRenderer.removeListener(VOICE_CHANNELS.COMMAND_RECOGNIZED, handler)
+    },
+    onAnnouncementText: (cb: (payload: VoiceAnnouncementPayload) => void): (() => void) => {
+      const handler = (_: Electron.IpcRendererEvent, p: VoiceAnnouncementPayload): void => cb(p)
+      ipcRenderer.on(VOICE_CHANNELS.ANNOUNCEMENT_TEXT, handler)
+      return () => ipcRenderer.removeListener(VOICE_CHANNELS.ANNOUNCEMENT_TEXT, handler)
     }
   },
 

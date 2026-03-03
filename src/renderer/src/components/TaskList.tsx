@@ -13,6 +13,7 @@ import {
   verticalListSortingStrategy,
   arrayMove
 } from '@dnd-kit/sortable'
+import { useState, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import type { Task, Soundscape } from '../../../shared/ipc'
 import { TaskRow } from './TaskRow'
@@ -44,6 +45,13 @@ export function TaskList({
   onReorder,
   onAutoFocusConsumed
 }: TaskListProps): React.JSX.Element {
+  const [previewingTaskId, setPreviewingTaskId] = useState<number | null>(null)
+
+  // Stop any active preview when playback locks the UI
+  useEffect(() => {
+    if (isLocked) setPreviewingTaskId(null)
+  }, [isLocked])
+
   const pointerSensor = useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   const keyboardSensor = useSensor(KeyboardSensor, {
     coordinateGetter: sortableKeyboardCoordinates
@@ -72,6 +80,9 @@ export function TaskList({
               isLocked={isLocked}
               isActive={index === activeTaskIndex}
               autoFocus={task.id === autoFocusId}
+              isPreviewingOther={previewingTaskId !== null && previewingTaskId !== task.id}
+              onPreviewStart={() => setPreviewingTaskId(task.id)}
+              onPreviewStop={() => setPreviewingTaskId((prev) => (prev === task.id ? null : prev))}
               onUpdate={(patch) => onUpdate(task.id, patch)}
               onDelete={() => onDelete(task.id)}
               onAutoFocusConsumed={onAutoFocusConsumed}
@@ -79,6 +90,12 @@ export function TaskList({
           ))}
         </SortableContext>
       </DndContext>
+
+      {!isLocked && tasks.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-6">
+          Add your first task to start building this track.
+        </p>
+      )}
 
       {!isLocked && (
         <button

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import type { SttState, TtsState, VoiceCommand } from '../../../shared/ipc'
+import type { SttState, TtsState, VoiceCommand, VoiceAnnouncementPayload } from '../../../shared/ipc'
 import { audioEngine } from '../services/audio-engine'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -7,6 +7,7 @@ import { audioEngine } from '../services/audio-engine'
 export interface VoiceState {
   sttState: SttState
   ttsState: TtsState
+  lastAnnouncement: string | null
 }
 
 export interface VoiceCallbacks {
@@ -20,6 +21,7 @@ export interface UseVoiceReturn {
   voiceState: VoiceState
   startListening: () => void
   abortListening: () => void
+  clearAnnouncement: () => void
 }
 
 // ─── Constants ──────────────────────────────────────────────────────────────
@@ -32,7 +34,8 @@ const DUCK_RAMP_SEC = 0.3
 export function useVoice(callbacks: VoiceCallbacks): UseVoiceReturn {
   const [voiceState, setVoiceState] = useState<VoiceState>({
     sttState: 'idle',
-    ttsState: 'idle'
+    ttsState: 'idle',
+    lastAnnouncement: null
   })
 
   // Ref to avoid stale closure in command dispatch
@@ -79,10 +82,17 @@ export function useVoice(callbacks: VoiceCallbacks): UseVoiceReturn {
       }
     })
 
+    const unsubAnnouncement = window.api.voice.onAnnouncementText(
+      (payload: VoiceAnnouncementPayload) => {
+        setVoiceState((prev) => ({ ...prev, lastAnnouncement: payload.text }))
+      }
+    )
+
     return () => {
       unsubStt()
       unsubTts()
       unsubCommand()
+      unsubAnnouncement()
     }
   }, [])
 
@@ -94,5 +104,9 @@ export function useVoice(callbacks: VoiceCallbacks): UseVoiceReturn {
     window.api.voice.abortListening()
   }, [])
 
-  return { voiceState, startListening, abortListening }
+  const clearAnnouncement = useCallback((): void => {
+    setVoiceState((prev) => ({ ...prev, lastAnnouncement: null }))
+  }, [])
+
+  return { voiceState, startListening, abortListening, clearAnnouncement }
 }

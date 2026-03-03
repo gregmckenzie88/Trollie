@@ -9,6 +9,7 @@ interface PlaybackControlsProps {
   currentTaskName: string
   controls: Controls
   disabled: boolean
+  totalEstimatedSec: number
 }
 
 function formatTime(sec: number): string {
@@ -17,12 +18,21 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+function formatEstimate(sec: number): string {
+  const h = Math.floor(sec / 3600)
+  const m = Math.ceil((sec % 3600) / 60)
+  if (h > 0 && m > 0) return `${h}h ${m}m`
+  if (h > 0) return `${h}h`
+  return `${m} min`
+}
+
 export function PlaybackControls({
   status,
   remainingSec,
   currentTaskName,
   controls,
-  disabled
+  disabled,
+  totalEstimatedSec
 }: PlaybackControlsProps): React.JSX.Element {
   const isIdle = status === 'idle'
   const isCompleted = status === 'completed'
@@ -60,6 +70,9 @@ export function PlaybackControls({
         <Button onClick={controls.start} disabled={disabled}>
           <Play className="h-4 w-4 mr-1" />
           {isCompleted ? 'Restart Track' : 'Start Track'}
+          {isIdle && totalEstimatedSec > 0 && (
+            <span className="ml-1 opacity-70">· {formatEstimate(totalEstimatedSec)}</span>
+          )}
         </Button>
       )}
 

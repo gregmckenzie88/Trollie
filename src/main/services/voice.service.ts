@@ -41,6 +41,7 @@ export class VoiceService {
 
   speak(text: string): void {
     this.ttsQueue.push(text)
+    this.emitAnnouncementText(text)
     this.drainTtsQueue()
   }
 
@@ -147,6 +148,12 @@ export class VoiceService {
     const payload: VoiceTtsStatePayload = { state }
     if (this.window && !this.window.isDestroyed()) {
       this.window.webContents.send(VOICE_CHANNELS.TTS_STATE, payload)
+    }
+  }
+
+  private emitAnnouncementText(text: string): void {
+    if (this.window && !this.window.isDestroyed()) {
+      this.window.webContents.send(VOICE_CHANNELS.ANNOUNCEMENT_TEXT, { text })
     }
   }
 }

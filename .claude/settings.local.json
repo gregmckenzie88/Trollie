@@ -17,7 +17,8 @@
       "Bash(pnpm install:*)",
       "Bash(npx tsc:*)",
       "Bash(npx eslint:*)",
-      "Bash(npx electron-vite:*)"
+      "Bash(npx electron-vite:*)",
+      "mcp__ide__getDiagnostics"
     ]
   }
 }

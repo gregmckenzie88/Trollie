@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import type { Track, Task, Soundscape, TrackStats } from '../../shared/ipc'
 import { TrackSidebar } from './components/TrackSidebar'
 import { TaskList } from './components/TaskList'
+import { SessionView } from './components/SessionView'
 import { PlaybackControls } from './components/PlaybackControls'
 import { TrackStatsBar } from './components/TrackStatsBar'
 import { SettingsPanel } from './components/SettingsPanel'
@@ -34,7 +35,7 @@ function App(): React.JSX.Element {
     [controls]
   )
 
-  const { voiceState, startListening } = useVoice(voiceCallbacks)
+  const { voiceState, startListening, clearAnnouncement } = useVoice(voiceCallbacks)
 
   // ─── Settings ──────────────────────────────────────────────────────────────
 
@@ -101,6 +102,7 @@ function App(): React.JSX.Element {
     if (playback.status === 'idle' || playback.status === 'completed') {
       window.api.voice.stopReminders()
       window.api.voice.stopSpeaking()
+      clearAnnouncement()
       prevTaskIndex.current = -1
     } else if (playback.status === 'paused') {
       window.api.voice.stopReminders()
@@ -273,24 +275,35 @@ function App(): React.JSX.Element {
                 currentTaskName={currentTask?.name ?? ''}
                 controls={controls}
                 disabled={tasks.length === 0}
+                totalEstimatedSec={tasks.reduce((sum, t) => sum + t.durationSec, 0)}
               />
             </div>
 
-            <TrackStatsBar stats={trackStats} tasks={tasks} />
+            {!isActive && <TrackStatsBar stats={trackStats} tasks={tasks} />}
 
-            <div className="flex-1 overflow-y-auto px-6 py-4">
-              <TaskList
+            {isActive ? (
+              <SessionView
                 tasks={tasks}
-                isLocked={isLocked}
-                activeTaskIndex={isActive ? playback.currentTaskIndex : null}
-                autoFocusId={autoFocusTaskId}
-                onAdd={handleAddTask}
-                onUpdate={handleUpdateTask}
-                onDelete={handleDeleteTask}
-                onReorder={handleReorder}
-                onAutoFocusConsumed={() => setAutoFocusTaskId(null)}
+                currentTaskIndex={playback.currentTaskIndex}
+                remainingSec={playback.remainingSec}
+                status={playback.status}
+                lastAnnouncement={voiceState.lastAnnouncement}
               />
-            </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto px-6 py-4">
+                <TaskList
+                  tasks={tasks}
+                  isLocked={false}
+                  activeTaskIndex={null}
+                  autoFocusId={autoFocusTaskId}
+                  onAdd={handleAddTask}
+                  onUpdate={handleUpdateTask}
+                  onDelete={handleDeleteTask}
+                  onReorder={handleReorder}
+                  onAutoFocusConsumed={() => setAutoFocusTaskId(null)}
+                />
+              </div>
+            )}
 
             <VoiceStatusBar
               voiceState={voiceState}
@@ -299,9 +312,15 @@ function App(): React.JSX.Element {
             />
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-            <p className="text-sm">No track selected</p>
-            <Button variant="ghost" onClick={handleCreateTrack}>
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-8">
+            <h2 className="text-lg font-semibold text-foreground">
+              Build your first track
+            </h2>
+            <p className="text-sm text-muted-foreground max-w-sm">
+              A track is a sequence of timed tasks with ambient soundscapes.
+              Create one, press play, and ride it through your work.
+            </p>
+            <Button onClick={handleCreateTrack}>
               Create your first track
             </Button>
           </div>
