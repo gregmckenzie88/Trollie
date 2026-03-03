@@ -30,3 +30,9 @@ Work is organized into 7 capability milestones. Each phase produces a launchable
 | 4   | Voice Layer          | Track fully controllable hands-free via voice commands          |
 | 5   | Visual Effects       | Screen edge glow activates/deactivates with track state         |
 | 6   | Integration & Polish | Full session works end-to-end, RAM <300MB                       |
+
+## Git & Commit Policy
+
+- **No autonomous commits.** Claude Code, agents, and subagents must NEVER run `git commit`, `git push`, or any other git write commands on their own.
+- All commits are performed manually by the developer. When work is ready, summarize the changes and let the user commit.
+- This applies to all contexts: main conversation, subagents, background agents, worktree agents, and any other spawned processes.
