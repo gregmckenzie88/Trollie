@@ -77,7 +77,7 @@ export class VoiceService {
     this.reminderIntervalId = setInterval(() => {
       // Skip reminder when task is nearly over to avoid announcing during transition
       if (this.currentRemainingSec < 90) return
-      const mins = Math.round(this.currentRemainingSec / 60)
+      const mins = Math.floor(this.currentRemainingSec / 60)
       const plural = mins !== 1 ? 's' : ''
       this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
     }, this.reminderIntervalMs)

@@ -18,7 +18,7 @@ interface StatChipProps {
   icon: React.ReactNode
   label: string
   value: string
-  variant?: 'default' | 'positive' | 'negative'
+  variant?: 'default' | 'positive' | 'negative' | 'success'
 }
 
 function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): React.JSX.Element {
@@ -29,7 +29,8 @@ function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): R
         'border text-xs',
         variant === 'default' && 'border-border text-muted-foreground',
         variant === 'positive' && 'border-primary/30 text-primary bg-primary/5',
-        variant === 'negative' && 'border-destructive/30 text-destructive bg-destructive/5'
+        variant === 'negative' && 'border-destructive/30 text-destructive bg-destructive/5',
+        variant === 'success' && 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5'
       )}
     >
       {icon}
@@ -39,6 +40,7 @@ function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): R
           'font-medium tabular-nums',
           variant === 'positive' && 'text-primary',
           variant === 'negative' && 'text-destructive',
+          variant === 'success' && 'text-emerald-400',
           variant === 'default' && 'text-foreground'
         )}
       >
@@ -74,7 +76,7 @@ export function TrackStatsBar({ stats }: TrackStatsBarProps): React.JSX.Element 
         icon={<CheckCheck className="h-3 w-3" />}
         label="Completed"
         value={String(stats.completedCount)}
-        variant={stats.completedCount > 0 ? 'positive' : 'default'}
+        variant={stats.completedCount > 0 ? 'success' : 'default'}
       />
       <StatChip
         icon={<XCircle className="h-3 w-3" />}

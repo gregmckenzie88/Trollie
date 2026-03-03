@@ -25,33 +25,31 @@
         pointer-events: none;
       }
 
-      :root {
-        --glow-color: oklch(0.0 0 0);
-        --glow-spread: 120px;
-      }
-
       #glow {
+        --glow-alpha: 0.875;
+        --glow-major: 78%;
+        --glow-minor: 18%;
         position: fixed;
         inset: 0;
         background:
           radial-gradient(
-            ellipse 78% 18% at 50% 0%,
-            oklch(0.0 0 0 / 0.875) 0%,
+            ellipse var(--glow-major) var(--glow-minor) at 50% 0%,
+            oklch(0.0 0 0 / var(--glow-alpha)) 0%,
             transparent 100%
           ),
           radial-gradient(
-            ellipse 78% 18% at 50% 100%,
-            oklch(0.0 0 0 / 0.875) 0%,
+            ellipse var(--glow-major) var(--glow-minor) at 50% 100%,
+            oklch(0.0 0 0 / var(--glow-alpha)) 0%,
             transparent 100%
           ),
           radial-gradient(
-            ellipse 18% 78% at 0% 50%,
-            oklch(0.0 0 0 / 0.875) 0%,
+            ellipse var(--glow-minor) var(--glow-major) at 0% 50%,
+            oklch(0.0 0 0 / var(--glow-alpha)) 0%,
             transparent 100%
           ),
           radial-gradient(
-            ellipse 18% 78% at 100% 50%,
-            oklch(0.0 0 0 / 0.875) 0%,
+            ellipse var(--glow-minor) var(--glow-major) at 100% 50%,
+            oklch(0.0 0 0 / var(--glow-alpha)) 0%,
             transparent 100%
           );
         opacity: 0;
@@ -68,11 +66,15 @@
       }
 
       #glow.glow-subtle {
-        filter: saturate(0.4) brightness(0.5);
+        --glow-alpha: 0.44;
+        --glow-major: 39%;
+        --glow-minor: 9%;
       }
 
       #glow.glow-vivid {
-        filter: saturate(1.4) brightness(1.5);
+        --glow-alpha: 1;
+        --glow-major: 100%;
+        --glow-minor: 36%;
       }
     </style>
   </head>
