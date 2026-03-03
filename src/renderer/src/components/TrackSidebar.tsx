@@ -2,15 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import type { TrackWithMeta } from '../../../shared/ipc'
 import { Button } from './ui/button'
-import { cn } from '@renderer/lib/utils'
-
-function formatDuration(sec: number): string {
-  if (sec === 0) return '0m'
-  const h = Math.floor(sec / 3600)
-  const m = Math.floor((sec % 3600) / 60)
-  if (h > 0) return `${h}h ${m}m`
-  return `${m}m`
-}
+import { cn, formatDuration } from '@renderer/lib/utils'
 
 interface TrackSidebarProps {
   tracks: TrackWithMeta[]

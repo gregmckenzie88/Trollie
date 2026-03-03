@@ -149,12 +149,7 @@ function App(): React.JSX.Element {
     })
   }, [selectedTrackId])
 
-  // Load global stats on mount and when sessions end
-  useEffect(() => {
-    refreshStats()
-  }, [refreshStats])
-
-  // Refresh stats when a session ends
+  // Load global stats on mount and when sessions end (status starts as 'idle', so this covers mount)
   useEffect(() => {
     if (playback.status === 'completed' || playback.status === 'idle') {
       refreshStats()

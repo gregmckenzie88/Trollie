@@ -23,6 +23,7 @@ export class VoiceService {
 
   // Configurable reminder interval
   private reminderIntervalMs = 5 * 60 * 1000
+  private readonly REMINDER_CUTOFF_SEC = 90
 
   // STT state
   private sttState: SttLifecycle = 'idle'
@@ -75,8 +76,11 @@ export class VoiceService {
     this.currentTaskName = taskName
     this.currentRemainingSec = remainingSec
     this.reminderIntervalId = setInterval(() => {
-      // Skip reminder when task is nearly over to avoid announcing during transition
-      if (this.currentRemainingSec < 90) return
+      // Stop reminders when task is nearly over to avoid announcing during transition
+      if (this.currentRemainingSec < this.REMINDER_CUTOFF_SEC) {
+        this.stopReminders()
+        return
+      }
       const mins = Math.floor(this.currentRemainingSec / 60)
       const plural = mins !== 1 ? 's' : ''
       this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)

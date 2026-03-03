@@ -1,14 +1,6 @@
 import { CheckCheck, XCircle, Layers, Clock } from 'lucide-react'
-import { cn } from '@renderer/lib/utils'
+import { cn, formatDuration } from '@renderer/lib/utils'
 import type { TrackStats } from '../../../shared/ipc'
-
-function formatDuration(sec: number): string {
-  if (sec < 60) return `${Math.round(sec)}s`
-  const h = Math.floor(sec / 3600)
-  const m = Math.floor((sec % 3600) / 60)
-  if (h > 0) return `${h}h ${m}m`
-  return `${m}m`
-}
 
 interface TrackStatsBarProps {
   stats: TrackStats | null
@@ -18,7 +10,7 @@ interface StatChipProps {
   icon: React.ReactNode
   label: string
   value: string
-  variant?: 'default' | 'positive' | 'negative' | 'success'
+  variant?: 'default' | 'negative' | 'success'
 }
 
 function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): React.JSX.Element {
@@ -28,7 +20,6 @@ function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): R
         'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full',
         'border text-xs',
         variant === 'default' && 'border-border text-muted-foreground',
-        variant === 'positive' && 'border-primary/30 text-primary bg-primary/5',
         variant === 'negative' && 'border-destructive/30 text-destructive bg-destructive/5',
         variant === 'success' && 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5'
       )}
@@ -38,7 +29,6 @@ function StatChip({ icon, label, value, variant = 'default' }: StatChipProps): R
       <span
         className={cn(
           'font-medium tabular-nums',
-          variant === 'positive' && 'text-primary',
           variant === 'negative' && 'text-destructive',
           variant === 'success' && 'text-emerald-400',
           variant === 'default' && 'text-foreground'
