@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Technology Stack
 
+- **Package Manager**: pnpm (always use `pnpm` — never `npm` or `yarn`)
 - **Framework**: Electron + React + TypeScript
 - **UI**: shadcn/ui, dark mode only for MVP
 - **Audio**: Web Audio API
@@ -23,7 +24,7 @@ Work is organized into 7 capability milestones. Each phase produces a launchable
 
 | #   | Phase                | Done when...                                                    |
 | --- | -------------------- | --------------------------------------------------------------- |
-| 0   | Bootstrap            | `npm run dev` opens a window without errors                     |
+| 0   | Bootstrap            | `pnpm dev` opens a window without errors                        |
 | 1   | Foundation           | Audio, timer, DB, and AI models verifiable via DevTools console |
 | 2   | Task Management UI   | 3-task track persists across app restarts                       |
 | 3   | Playback Engine      | Track runs through tasks automatically with audio               |

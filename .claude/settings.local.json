@@ -19,7 +19,9 @@
       "Bash(npx eslint:*)",
       "Bash(npx electron-vite:*)",
       "mcp__ide__getDiagnostics",
-      "Bash(pnpm run:*)"
+      "Bash(pnpm run:*)",
+      "Bash(identify:*)",
+      "Bash(sips:*)"
     ]
   }
 }
