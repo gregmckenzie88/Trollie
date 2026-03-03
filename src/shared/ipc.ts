@@ -8,6 +8,7 @@ export const DB_CHANNELS = {
   TRACK_GET: 'db:track:get',
   TRACK_UPDATE: 'db:track:update',
   TRACK_DELETE: 'db:track:delete',
+  TRACK_GET_ALL_WITH_META: 'db:track:getAllWithMeta',
 
   TASK_CREATE: 'db:task:create',
   TASK_GET_BY_TRACK: 'db:task:getByTrack',
@@ -40,6 +41,11 @@ export interface Track {
   name: string
   createdAt: number
   updatedAt: number
+}
+
+export interface TrackWithMeta extends Track {
+  taskCount: number
+  totalDurationSec: number
 }
 
 export interface Task {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
-import type { Track, Task, Soundscape, TrackStats } from '../../shared/ipc'
+import type { TrackWithMeta, Task, Soundscape, TrackStats } from '../../shared/ipc'
 import { TrackSidebar } from './components/TrackSidebar'
 import { TaskList } from './components/TaskList'
 import { SessionView } from './components/SessionView'
@@ -15,13 +15,13 @@ import { useSettings } from './hooks/useSettings'
 import { VoiceStatusBar } from './components/VoiceStatusBar'
 
 function App(): React.JSX.Element {
-  const [tracks, setTracks] = useState<Track[]>([])
+  const [tracks, setTracks] = useState<TrackWithMeta[]>([])
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [tasks, setTasks] = useState<Task[]>([])
   const [autoEditTrackId, setAutoEditTrackId] = useState<number | null>(null)
   const [autoFocusTaskId, setAutoFocusTaskId] = useState<number | null>(null)
 
-  const { state: playback, controls, isLocked } = usePlayback(tasks, selectedTrackId)
+  const { state: playback, controls } = usePlayback(tasks, selectedTrackId)
 
   // ─── Voice integration ───────────────────────────────────────────────────
 
@@ -119,8 +119,13 @@ function App(): React.JSX.Element {
   }, [playback.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load tracks on mount, restoring the last viewed track if available
+  const refreshTrackMeta = useCallback(async (): Promise<void> => {
+    const res = await window.api.db.getAllTracksWithMeta()
+    if (res.ok && res.data) setTracks(res.data)
+  }, [])
+
   useEffect(() => {
-    Promise.all([window.api.db.getAllTracks(), window.api.settings.getLastTrack()]).then(
+    Promise.all([window.api.db.getAllTracksWithMeta(), window.api.settings.getLastTrack()]).then(
       ([tracksRes, lastTrackRes]) => {
         if (tracksRes.ok && tracksRes.data) {
           setTracks(tracksRes.data)
@@ -161,7 +166,8 @@ function App(): React.JSX.Element {
   const handleCreateTrack = useCallback(async (): Promise<void> => {
     const res = await window.api.db.createTrack({ name: 'New Track' })
     if (!res.ok || !res.data) return
-    setTracks((prev) => [res.data!, ...prev])
+    const newTrackWithMeta: TrackWithMeta = { ...res.data, taskCount: 0, totalDurationSec: 0 }
+    setTracks((prev) => [newTrackWithMeta, ...prev])
     setSelectedTrackId(res.data.id)
     setAutoEditTrackId(res.data.id)
     window.api.settings.setLastTrack(res.data.id)
@@ -170,6 +176,7 @@ function App(): React.JSX.Element {
   const handleRenameTrack = async (id: number, name: string): Promise<void> => {
     setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, name } : t)))
     await window.api.db.updateTrack({ id, name })
+    refreshTrackMeta()
   }
 
   const handleDeleteTrack = async (id: number): Promise<void> => {
@@ -203,7 +210,8 @@ function App(): React.JSX.Element {
     if (!res.ok || !res.data) return
     setTasks((prev) => [...prev, res.data!])
     setAutoFocusTaskId(res.data.id)
-  }, [selectedTrackId])
+    refreshTrackMeta()
+  }, [selectedTrackId, refreshTrackMeta])
 
   const handleUpdateTask = async (
     id: number,
@@ -211,11 +219,13 @@ function App(): React.JSX.Element {
   ): Promise<void> => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)))
     await window.api.db.updateTask({ id, ...patch })
+    if (patch.durationSec !== undefined) refreshTrackMeta()
   }
 
   const handleDeleteTask = async (id: number): Promise<void> => {
     await window.api.db.deleteTask({ id })
     setTasks((prev) => prev.filter((t) => t.id !== id))
+    refreshTrackMeta()
   }
 
   const handleReorder = async (orderedIds: number[]): Promise<void> => {
@@ -309,6 +319,9 @@ function App(): React.JSX.Element {
               voiceState={voiceState}
               isPlaybackActive={isActive}
               onStartListening={startListening}
+              currentTaskIndex={playback.currentTaskIndex}
+              totalTasks={tasks.length}
+              remainingSec={playback.remainingSec}
             />
           </>
         ) : (

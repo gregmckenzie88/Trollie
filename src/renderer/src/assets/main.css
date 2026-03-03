@@ -10,7 +10,7 @@
   --color-ring: oklch(0.75 0.12 75);
   --color-muted: oklch(0.274 0.006 286.03);
   --color-muted-foreground: oklch(0.705 0.015 286.07);
-  --color-accent: oklch(0.274 0.006 286.03);
+  --color-accent: oklch(0.32 0.008 286.03);
   --color-accent-foreground: oklch(0.985 0 0);
   --color-destructive: oklch(0.396 0.141 25.72);
   --color-destructive-foreground: oklch(0.985 0 0);

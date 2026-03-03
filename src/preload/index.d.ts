@@ -2,6 +2,7 @@ import { ElectronAPI } from '@electron-toolkit/preload'
 import type {
   IpcResult,
   Track,
+  TrackWithMeta,
   Task,
   Session,
   TrackStats,
@@ -40,6 +41,7 @@ export interface TrollieAPI {
   db: {
     createTrack(req: TrackCreateRequest): Promise<IpcResult<Track>>
     getAllTracks(): Promise<IpcResult<Track[]>>
+    getAllTracksWithMeta(): Promise<IpcResult<TrackWithMeta[]>>
     getTrack(req: TrackGetRequest): Promise<IpcResult<Track | null>>
     updateTrack(req: TrackUpdateRequest): Promise<IpcResult<Track | null>>
     deleteTrack(req: TrackDeleteRequest): Promise<IpcResult<void>>

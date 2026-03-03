@@ -20,6 +20,7 @@ const SOUNDSCAPE_OPTIONS: { value: Soundscape; label: string }[] = [
 
 interface TaskRowProps {
   task: Task
+  index: number
   isLocked: boolean
   isActive: boolean
   autoFocus?: boolean
@@ -33,6 +34,7 @@ interface TaskRowProps {
 
 export function TaskRow({
   task,
+  index,
   isLocked,
   isActive,
   autoFocus,
@@ -138,8 +140,10 @@ export function TaskRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group flex items-center gap-2 px-3 py-2 rounded-lg border',
-        isActive ? 'border-primary bg-primary/5' : 'border-border',
+        'group flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors',
+        isActive
+          ? 'border-primary bg-primary/5'
+          : 'border-border hover:bg-accent/40 hover:border-accent',
         isDragging && 'opacity-50 shadow-lg'
       )}
     >
@@ -157,9 +161,22 @@ export function TaskRow({
         <GripVertical className="h-4 w-4" />
       </button>
 
+      <span
+        className={cn(
+          'shrink-0 inline-flex items-center justify-center',
+          'h-5 w-5 rounded-full border text-[10px] font-semibold tabular-nums leading-none',
+          isActive
+            ? 'border-primary text-primary'
+            : 'border-border text-muted-foreground/60'
+        )}
+        aria-label={`Step ${index + 1}`}
+      >
+        {index + 1}
+      </span>
+
       <Input
         ref={nameInputRef}
-        className="flex-1 min-w-0 border-transparent bg-transparent focus-visible:border-input"
+        className="flex-1 min-w-0 text-base border-transparent bg-transparent focus-visible:border-input"
         value={localName}
         onChange={(e) => setLocalName(e.target.value)}
         onBlur={commitName}

@@ -4,6 +4,7 @@ import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import type {
   Track,
+  TrackWithMeta,
   Task,
   Session,
   TrackCreateRequest,
@@ -129,6 +130,30 @@ export class DatabaseService {
       .prepare('SELECT * FROM tracks ORDER BY created_at DESC')
       .all() as TrackRow[]
     return rows.map(this.mapTrack)
+  }
+
+  getAllTracksWithMeta(): TrackWithMeta[] {
+    const rows = this.db
+      .prepare(
+        `SELECT
+           t.id,
+           t.name,
+           t.created_at,
+           t.updated_at,
+           COUNT(tk.id)                       AS task_count,
+           COALESCE(SUM(tk.duration_sec), 0)  AS total_duration_sec
+         FROM tracks t
+         LEFT JOIN tasks tk ON tk.track_id = t.id
+         GROUP BY t.id
+         ORDER BY t.created_at DESC`
+      )
+      .all() as (TrackRow & { task_count: number; total_duration_sec: number })[]
+
+    return rows.map((row) => ({
+      ...this.mapTrack(row),
+      taskCount: row.task_count,
+      totalDurationSec: row.total_duration_sec
+    }))
   }
 
   getTrack(req: { id: number }): Track | null {

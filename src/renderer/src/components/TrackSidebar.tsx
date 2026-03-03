@@ -1,11 +1,19 @@
 import { useState, useRef, useEffect } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
-import type { Track } from '../../../shared/ipc'
+import type { TrackWithMeta } from '../../../shared/ipc'
 import { Button } from './ui/button'
 import { cn } from '@renderer/lib/utils'
 
+function formatDuration(sec: number): string {
+  if (sec === 0) return '0m'
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  if (h > 0) return `${h}h ${m}m`
+  return `${m}m`
+}
+
 interface TrackSidebarProps {
-  tracks: Track[]
+  tracks: TrackWithMeta[]
   selectedTrackId: number | null
   autoEditId?: number | null
   onSelect: (id: number) => void
@@ -45,7 +53,7 @@ export function TrackSidebar({
     }
   }, [autoEditId, tracks, onAutoEditConsumed])
 
-  const startEdit = (track: Track): void => {
+  const startEdit = (track: TrackWithMeta): void => {
     setEditingId(track.id)
     setEditingName(track.name)
   }
@@ -77,44 +85,56 @@ export function TrackSidebar({
           <div
             key={track.id}
             className={cn(
-              'group flex items-center gap-1 px-2 py-1.5 mx-1 rounded-md cursor-pointer',
-              'hover:bg-accent',
-              selectedTrackId === track.id && 'bg-accent'
+              'group flex items-start gap-1 px-2 py-1.5 mx-1 rounded-md cursor-pointer transition-colors',
+              'border-l-2',
+              selectedTrackId === track.id
+                ? 'bg-accent border-primary'
+                : 'border-transparent hover:bg-accent active:bg-accent'
             )}
             onClick={() => onSelect(track.id)}
           >
-            {editingId === track.id ? (
-              <input
-                ref={inputRef}
-                className="flex-1 bg-transparent text-sm outline-none border-b border-ring"
-                value={editingName}
-                onChange={(e) => setEditingName(e.target.value)}
-                onBlur={commitEdit}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitEdit()
-                  if (e.key === 'Escape') {
-                    cancelledRef.current = true
-                    setEditingId(null)
-                  }
-                }}
-                onClick={(e) => e.stopPropagation()}
-              />
-            ) : (
-              <span
-                className="flex-1 text-sm truncate"
-                onDoubleClick={(e) => {
-                  e.stopPropagation()
-                  startEdit(track)
-                }}
-              >
-                {track.name}
-              </span>
-            )}
+            <div className="flex-1 min-w-0">
+              {editingId === track.id ? (
+                <input
+                  ref={inputRef}
+                  className="w-full bg-transparent text-sm outline-none border-b border-ring"
+                  value={editingName}
+                  onChange={(e) => setEditingName(e.target.value)}
+                  onBlur={commitEdit}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitEdit()
+                    if (e.key === 'Escape') {
+                      cancelledRef.current = true
+                      setEditingId(null)
+                    }
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              ) : (
+                <span
+                  className="block text-sm font-medium truncate leading-snug"
+                  onDoubleClick={(e) => {
+                    e.stopPropagation()
+                    startEdit(track)
+                  }}
+                >
+                  {track.name}
+                </span>
+              )}
+
+              {editingId !== track.id && (
+                <span className="block text-[11px] text-muted-foreground leading-snug mt-0.5 truncate">
+                  {track.taskCount === 0
+                    ? 'No tasks'
+                    : `${track.taskCount} task${track.taskCount !== 1 ? 's' : ''} \u00b7 ${formatDuration(track.totalDurationSec)}`}
+                </span>
+              )}
+            </div>
 
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0"
+              className="h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0 mt-0.5"
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete(track.id)

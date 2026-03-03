@@ -77,6 +77,7 @@ export function TaskList({
             <TaskRow
               key={task.id}
               task={task}
+              index={index}
               isLocked={isLocked}
               isActive={index === activeTaskIndex}
               autoFocus={task.id === autoFocusId}

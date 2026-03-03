@@ -3,6 +3,7 @@ import { DB_CHANNELS } from '../../shared/ipc'
 import type {
   IpcResult,
   Track,
+  TrackWithMeta,
   Task,
   Session,
   TrackStats,
@@ -37,6 +38,9 @@ export function registerDbHandlers(db: DatabaseService): void {
     wrap(() => db.createTrack(req))
   )
   ipcMain.handle(DB_CHANNELS.TRACK_GET_ALL, () => wrap<Track[]>(() => db.getAllTracks()))
+  ipcMain.handle(DB_CHANNELS.TRACK_GET_ALL_WITH_META, () =>
+    wrap<TrackWithMeta[]>(() => db.getAllTracksWithMeta())
+  )
   ipcMain.handle(DB_CHANNELS.TRACK_GET, (_, req: TrackGetRequest) => wrap(() => db.getTrack(req)))
   ipcMain.handle(DB_CHANNELS.TRACK_UPDATE, (_, req: TrackUpdateRequest) =>
     wrap(() => db.updateTrack(req))

@@ -10,6 +10,7 @@ import {
 import type {
   IpcResult,
   Track,
+  TrackWithMeta,
   Task,
   Session,
   TrackCreateRequest,
@@ -47,6 +48,8 @@ const api = {
     createTrack: (req: TrackCreateRequest): Promise<IpcResult<Track>> =>
       ipcRenderer.invoke(DB_CHANNELS.TRACK_CREATE, req),
     getAllTracks: (): Promise<IpcResult<Track[]>> => ipcRenderer.invoke(DB_CHANNELS.TRACK_GET_ALL),
+    getAllTracksWithMeta: (): Promise<IpcResult<TrackWithMeta[]>> =>
+      ipcRenderer.invoke(DB_CHANNELS.TRACK_GET_ALL_WITH_META),
     getTrack: (req: TrackGetRequest): Promise<IpcResult<Track | null>> =>
       ipcRenderer.invoke(DB_CHANNELS.TRACK_GET, req),
     updateTrack: (req: TrackUpdateRequest): Promise<IpcResult<Track | null>> =>
