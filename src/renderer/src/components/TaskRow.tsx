@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, Trash2 } from 'lucide-react'
@@ -21,16 +21,20 @@ interface TaskRowProps {
   task: Task
   isLocked: boolean
   isActive: boolean
+  autoFocus?: boolean
   onUpdate: (patch: { name?: string; durationSec?: number; soundscape?: Soundscape }) => void
   onDelete: () => void
+  onAutoFocusConsumed?: () => void
 }
 
 export function TaskRow({
   task,
   isLocked,
   isActive,
+  autoFocus,
   onUpdate,
-  onDelete
+  onDelete,
+  onAutoFocusConsumed
 }: TaskRowProps): React.JSX.Element {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id
@@ -41,8 +45,18 @@ export function TaskRow({
     transition
   }
 
+  const nameInputRef = useRef<HTMLInputElement>(null)
+
   const [localName, setLocalName] = useState(task.name)
   const [localMinutes, setLocalMinutes] = useState(String(Math.round(task.durationSec / 60)))
+
+  useEffect(() => {
+    if (autoFocus) {
+      nameInputRef.current?.focus()
+      nameInputRef.current?.select()
+      onAutoFocusConsumed?.()
+    }
+  }, [autoFocus, onAutoFocusConsumed])
 
   useEffect(() => {
     setLocalName(task.name)
@@ -97,6 +111,7 @@ export function TaskRow({
       </button>
 
       <Input
+        ref={nameInputRef}
         className="flex-1 min-w-0 border-transparent bg-transparent focus-visible:border-input"
         value={localName}
         onChange={(e) => setLocalName(e.target.value)}

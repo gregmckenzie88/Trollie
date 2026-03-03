@@ -22,6 +22,7 @@ interface TaskListProps {
   tasks: Task[]
   isLocked: boolean
   activeTaskIndex: number | null
+  autoFocusId?: number | null
   onAdd: () => void
   onUpdate: (
     id: number,
@@ -29,16 +30,19 @@ interface TaskListProps {
   ) => void
   onDelete: (id: number) => void
   onReorder: (orderedIds: number[]) => void
+  onAutoFocusConsumed?: () => void
 }
 
 export function TaskList({
   tasks,
   isLocked,
   activeTaskIndex,
+  autoFocusId,
   onAdd,
   onUpdate,
   onDelete,
-  onReorder
+  onReorder,
+  onAutoFocusConsumed
 }: TaskListProps): React.JSX.Element {
   const pointerSensor = useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   const keyboardSensor = useSensor(KeyboardSensor, {
@@ -67,8 +71,10 @@ export function TaskList({
               task={task}
               isLocked={isLocked}
               isActive={index === activeTaskIndex}
+              autoFocus={task.id === autoFocusId}
               onUpdate={(patch) => onUpdate(task.id, patch)}
               onDelete={() => onDelete(task.id)}
+              onAutoFocusConsumed={onAutoFocusConsumed}
             />
           ))}
         </SortableContext>

@@ -7,19 +7,23 @@ import { cn } from '@renderer/lib/utils'
 interface TrackSidebarProps {
   tracks: Track[]
   selectedTrackId: number | null
+  autoEditId?: number | null
   onSelect: (id: number) => void
   onCreate: () => void
   onRename: (id: number, name: string) => void
   onDelete: (id: number) => void
+  onAutoEditConsumed?: () => void
 }
 
 export function TrackSidebar({
   tracks,
   selectedTrackId,
+  autoEditId,
   onSelect,
   onCreate,
   onRename,
-  onDelete
+  onDelete,
+  onAutoEditConsumed
 }: TrackSidebarProps): React.JSX.Element {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editingName, setEditingName] = useState('')
@@ -29,6 +33,17 @@ export function TrackSidebar({
   useEffect(() => {
     if (editingId !== null) inputRef.current?.select()
   }, [editingId])
+
+  useEffect(() => {
+    if (autoEditId !== null && autoEditId !== undefined) {
+      const track = tracks.find((t) => t.id === autoEditId)
+      if (track) {
+        setEditingId(track.id)
+        setEditingName(track.name)
+        onAutoEditConsumed?.()
+      }
+    }
+  }, [autoEditId, tracks, onAutoEditConsumed])
 
   const startEdit = (track: Track): void => {
     setEditingId(track.id)

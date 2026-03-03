@@ -17,6 +17,8 @@ function App(): React.JSX.Element {
   const [tracks, setTracks] = useState<Track[]>([])
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [tasks, setTasks] = useState<Task[]>([])
+  const [autoEditTrackId, setAutoEditTrackId] = useState<number | null>(null)
+  const [autoFocusTaskId, setAutoFocusTaskId] = useState<number | null>(null)
 
   const { state: playback, controls, isLocked } = usePlayback(tasks, selectedTrackId)
 
@@ -159,6 +161,7 @@ function App(): React.JSX.Element {
     if (!res.ok || !res.data) return
     setTracks((prev) => [res.data!, ...prev])
     setSelectedTrackId(res.data.id)
+    setAutoEditTrackId(res.data.id)
     window.api.settings.setLastTrack(res.data.id)
   }, [])
 
@@ -192,11 +195,12 @@ function App(): React.JSX.Element {
     const res = await window.api.db.createTask({
       trackId: selectedTrackId,
       name: 'New Task',
-      durationSec: 1500,
+      durationSec: 300,
       soundscape: 'none'
     })
     if (!res.ok || !res.data) return
     setTasks((prev) => [...prev, res.data!])
+    setAutoFocusTaskId(res.data.id)
   }, [selectedTrackId])
 
   const handleUpdateTask = async (
@@ -245,10 +249,12 @@ function App(): React.JSX.Element {
       <TrackSidebar
         tracks={tracks}
         selectedTrackId={selectedTrackId}
+        autoEditId={autoEditTrackId}
         onSelect={handleSelectTrack}
         onCreate={handleCreateTrack}
         onRename={handleRenameTrack}
         onDelete={handleDeleteTrack}
+        onAutoEditConsumed={() => setAutoEditTrackId(null)}
       />
 
       <div className="flex flex-col flex-1 min-w-0">
@@ -277,10 +283,12 @@ function App(): React.JSX.Element {
                 tasks={tasks}
                 isLocked={isLocked}
                 activeTaskIndex={isActive ? playback.currentTaskIndex : null}
+                autoFocusId={autoFocusTaskId}
                 onAdd={handleAddTask}
                 onUpdate={handleUpdateTask}
                 onDelete={handleDeleteTask}
                 onReorder={handleReorder}
+                onAutoFocusConsumed={() => setAutoFocusTaskId(null)}
               />
             </div>
 
