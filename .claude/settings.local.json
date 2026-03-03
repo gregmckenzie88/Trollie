@@ -21,7 +21,8 @@
       "mcp__ide__getDiagnostics",
       "Bash(pnpm run:*)",
       "Bash(identify:*)",
-      "Bash(sips:*)"
+      "Bash(sips:*)",
+      "Bash(pnpm exec:*)"
     ]
   }
 }

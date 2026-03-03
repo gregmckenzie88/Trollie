@@ -12,6 +12,7 @@ export interface PlaybackState {
   remainingSec: number
   sessionId: number | null
   tasksCompletedCount: number
+  skipped: boolean
 }
 
 export interface PlaybackControls {
@@ -38,7 +39,8 @@ const INITIAL_STATE: PlaybackState = {
   currentTaskIndex: 0,
   remainingSec: 0,
   sessionId: null,
-  tasksCompletedCount: 0
+  tasksCompletedCount: 0,
+  skipped: false
 }
 
 // ─── Hook ───────────────────────────────────────────────────────────────────
@@ -121,7 +123,8 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
         status: 'playing',
         currentTaskIndex: nextIndex,
         remainingSec: nextTask.durationSec,
-        tasksCompletedCount: prev.tasksCompletedCount + 1
+        tasksCompletedCount: prev.tasksCompletedCount + 1,
+        skipped: false
       }))
 
       bufferTimeoutRef.current = null
@@ -202,7 +205,8 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
       currentTaskIndex: 0,
       remainingSec: firstTask.durationSec,
       sessionId: sessionRes.data.id,
-      tasksCompletedCount: 0
+      tasksCompletedCount: 0,
+      skipped: false
     })
   }, [trackId])
 
@@ -247,7 +251,7 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     const s = stateRef.current.status
     if (s !== 'playing' && s !== 'paused') return
     window.api.timer.stop()
-    setState((prev) => ({ ...prev, status: 'buffering' }))
+    setState((prev) => ({ ...prev, status: 'buffering', skipped: true }))
     executeBufferTransition()
   }, [executeBufferTransition])
 

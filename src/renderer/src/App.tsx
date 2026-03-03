@@ -82,16 +82,18 @@ function App(): React.JSX.Element {
     })
   }, [playback.remainingSec, playback.status, playback.currentTaskIndex, tasks])
 
-  // Announce buffer transition
+  // Announce buffer transition (skip "Next up" when manually skipping)
   useEffect(() => {
     if (playback.status !== 'buffering') return
-    const nextIndex = playback.currentTaskIndex + 1
-    const nextTask = tasks[nextIndex]
-    if (nextTask) {
-      window.api.voice.speak({ text: `Next up: ${nextTask.name}.` })
+    if (!playback.skipped) {
+      const nextIndex = playback.currentTaskIndex + 1
+      const nextTask = tasks[nextIndex]
+      if (nextTask) {
+        window.api.voice.speak({ text: `Next up: ${nextTask.name}.` })
+      }
     }
     window.api.voice.stopReminders()
-  }, [playback.status, playback.currentTaskIndex, tasks])
+  }, [playback.status, playback.currentTaskIndex, playback.skipped, tasks])
 
   // Manage reminders on playback state changes
   const prevStatus = useRef(playback.status)
