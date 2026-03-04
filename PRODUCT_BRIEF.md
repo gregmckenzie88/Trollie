@@ -12,88 +12,105 @@ Modern knowledge workers face an epidemic of distraction. Internet-connected dev
 
 Trollie reimagines productivity software as an audio-visual focus companion. Users create a "trolley" of sequential tasks with estimated durations, then "ride the track" through their workday. The application provides:
 
-- **Persistent audio presence**: A pleasant voice periodically reminds users of their current task and remaining time
-- **Ambient soundscapes**: Customizable background audio (brown noise, rain, waves, fire, electronic music) associated with each task
-- **Visual anchoring**: Subtle screen edge effects that serve as a constant peripheral reminder of focus mode
-- **Voice control**: Hands-free interaction to advance tracks, request time extensions, or pause without breaking flow
-- **Intelligent transitions**: "Buffer" periods between tasks with wind-down audio that facilitates mental context switching
+- **Persistent audio presence**: A voice periodically reminds users of their current task and remaining time
+- **Ambient soundscapes**: Per-task background audio (brown noise, rain, waves, fire, electronic music) with volume control
+- **Visual anchoring**: Subtle screen edge glow that serves as a constant peripheral reminder of focus mode
+- **Voice control**: Push-to-talk voice commands to advance tasks, request time extensions, or pause without breaking flow
+- **Audio transitions**: Crossfade effects between tasks that facilitate mental context switching
 
 ## Core Features
 
 ### Task Chain Management
 
-- Create sequential task lists with time estimates
-- Flexible track manipulation (reorder, add, remove)
-- Task templates for recurring workflows
+- Create sequential task lists ("tracks") with time estimates per task
+- Flexible track manipulation (drag-and-drop reorder, add, remove)
+- Multiple tracks with sidebar navigation
+- Persistent storage across app restarts
 
 ### Audio-Guided Focus
 
-- Soft voice reminders at configurable intervals
+- Voice reminders at configurable intervals (1–15 minutes)
 - Time remaining announcements
-- Completion prompts with extension options
-- Early completion handling
+- Task start announcements (name and duration)
+- Audio ducking during voice reminders
 
 ### Ambient Sound Engine
 
-- Per-task soundscape customization
-- Library includes: brown noise, rain, ocean waves, crackling fire, ambient electronic music
-- Volume and mixing controls
+- Per-task soundscape selection
+- Five built-in soundscapes: brown noise, rain, ocean waves, crackling fire, ambient electronic
+- Global volume control
+- Crossfade transitions between tasks
 
 ### Voice Command Interface
 
-- "Okay Trollie, next track"
-- "Okay Trollie, give me [X] more minutes"
-- "Hey Trollie, pause the track"
-- "Okay Trollie, resume"
+- Push-to-talk activation (Control+Space)
+- Speech-to-text via bundled Whisper.cpp (fully offline)
+- Supported commands:
+  - "Next task" / "Skip" — advance to next task
+  - "Pause" — pause the session
+  - "Resume" / "Continue" — resume the session
+  - "Add five minutes" / "More time" — extend current task
 
 ### Visual Focus Mode
 
-- Configurable screen edge effects (glow, color tint, gradient)
-- Non-intrusive but persistent visual reminder
-- Customizable intensity and style
+- Screen edge glow overlay (frameless, click-through window)
+- Configurable intensity: off, subtle, normal, vivid
+- Activates/deactivates automatically with session state
 
-### Buffer Transitions
+### Session Tracking
 
-- Automated wind-down periods between tasks
-- Gradual audio fade-out/fade-in
-- Next task preview announcement
-- Configurable buffer duration (30 seconds - 5 minutes)
+- Session history logged to database (start time, end time, completion status)
+- Per-task activity logging within sessions
+- Global stats: total sessions, completed count, average duration
 
 ## Technology Stack
 
 ### Application Framework
 
-- **Electron** - Cross-platform desktop framework (initial macOS focus, future Windows/Linux support)
-- Native macOS integration for system-level features
-
-### AI/ML Components
-
-- **Hugging Face Models** (bundled locally):
-  - Speech recognition for voice commands (Whisper or wav2vec 2.0)
-  - Text-to-speech for voice reminders (Coqui TTS or similar)
-- Fully offline operation - no cloud dependencies
+- **Electron** with **electron-vite** build tooling
+- macOS-focused (leverages native `say` for TTS, `rec` for audio capture)
 
 ### UI Framework
 
-- **Open-source UI library** with dark/light mode support (candidates):
-  - React + shadcn/ui
-  - Tauri UI components
-  - Photon (Electron-optimized)
+- **React 18** + **TypeScript**
+- **shadcn/ui** components with **Tailwind CSS**
+- **@dnd-kit** for drag-and-drop task reordering
+- **Radix UI** primitives (select, dialog)
+- Dark mode only (MVP)
+
+### AI/ML Components
+
+- **Whisper.cpp** (bundled binary + tiny English model) for speech-to-text
+- **macOS `say`** command for text-to-speech
+- Pattern-based command parsing for voice commands
+- Fully offline operation — no cloud dependencies
 
 ### Audio Processing
 
-- Web Audio API for sound mixing and effects
-- Local audio file management for soundscapes
+- **Web Audio API** for procedural soundscape generation and mixing
+- Gain nodes for volume control, ducking, and crossfades
+- ScriptProcessor/OscillatorNode-based sound synthesis (no audio files required for built-in soundscapes)
 
 ### Data Storage
 
-- Local JSON/SQLite for task persistence
-- No cloud sync in v1.0 (privacy-first approach)
+- **SQLite** via `better-sqlite3` with WAL mode
+- Schema: tracks, tasks, sessions, session_task_log, settings
+- Key-value settings store for user preferences
 
-### Voice Recognition
+## Planned Features (Not Yet Implemented)
 
-- Local speech-to-text processing
-- Wake word detection for "Okay Trollie" / "Hey Trollie"
+The following features are part of the product vision but have not been built:
+
+- **Wake word detection** ("Okay Trollie" / "Hey Trollie") for always-listening voice activation
+- **Piper TTS** bundled locally (replacing macOS `say` for cross-platform support)
+- **Task templates** for recurring workflows
+- **Configurable buffer durations** between tasks (30 seconds – 5 minutes)
+- **Next task preview announcements** during transitions
+- **Custom soundscapes** and premium soundscape packs
+- **Statistics dashboard** with visual analytics
+- **Windows and Linux support**
+- **Mobile companion app** (iOS) for task list sync
+- **Integration partnerships** (Todoist, Notion, Linear)
 
 ## Target Markets
 
@@ -141,8 +158,8 @@ Trollie reimagines productivity software as an audio-visual focus companion. Use
 
 - Limited release to 50-100 early adopters
 - Focus on macOS 12+ users
-- Collect feedback on core voice interaction and audio experience
-- Iterate on wake word reliability and soundscape quality
+- Collect feedback on core audio experience and task management
+- Iterate on voice command accuracy and soundscape quality
 
 ### Phase 2: Public Beta (Months 3-4)
 
@@ -169,7 +186,7 @@ Trollie reimagines productivity software as an audio-visual focus companion. Use
 ### Distribution Channels
 
 - Direct download from website (primary)
-- Mac App Store (future consideration - review guidelines for background audio)
+- Mac App Store (future consideration — review guidelines for background audio)
 - Homebrew cask for developer audience
 
 ## Success Metrics
@@ -186,6 +203,6 @@ Unlike traditional Pomodoro timers or task managers, Trollie creates an **immers
 
 ---
 
-**Status**: Concept Phase  
-**Target Launch**: Q3 2026  
+**Status**: Active Development (Phase 2–3 of 7)
+**Target Launch**: Q3 2026
 **Team Requirements**: 2-3 developers, 1 audio designer, 1 UI/UX designer
