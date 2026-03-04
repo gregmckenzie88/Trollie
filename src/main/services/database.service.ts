@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
 import { join } from 'path'
+import { existsSync, unlinkSync } from 'fs'
 import { is } from '@electron-toolkit/utils'
 import type {
   Track,
@@ -108,10 +109,53 @@ export class DatabaseService {
   constructor() {
     const dbName = is.dev ? 'trolley-dev.db' : 'trolley.db'
     const dbPath = join(app.getPath('userData'), dbName)
+
+    // Reset the database when the app version changes so each build
+    // starts with a clean slate.
+    this.resetIfVersionChanged(dbPath)
+
     this.db = new Database(dbPath)
     this.db.pragma('journal_mode = WAL')
     this.db.pragma('foreign_keys = ON')
     this.db.exec(SCHEMA)
+
+    // Stamp the current app version into the database
+    this.db
+      .prepare(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      )
+      .run('_dbVersion', app.getVersion())
+  }
+
+  /**
+   * If the database exists but was created by a different app version,
+   * delete it (along with WAL/SHM journals) so a fresh one is created.
+   */
+  private resetIfVersionChanged(dbPath: string): void {
+    if (!existsSync(dbPath)) return
+
+    let oldDb: Database.Database | null = null
+    try {
+      oldDb = new Database(dbPath, { readonly: true })
+      const row = oldDb.prepare("SELECT value FROM settings WHERE key = '_dbVersion'").get() as
+        | { value: string }
+        | undefined
+      const storedVersion = row?.value
+      oldDb.close()
+      oldDb = null
+
+      if (storedVersion === app.getVersion()) return
+    } catch {
+      // If the database is corrupt or the settings table doesn't exist,
+      // treat it as a version mismatch and recreate.
+      oldDb?.close()
+    }
+
+    // Remove the database and its journal files
+    for (const suffix of ['', '-wal', '-shm']) {
+      const file = dbPath + suffix
+      if (existsSync(file)) unlinkSync(file)
+    }
   }
 
   // ─── Tracks ──────────────────────────────────────────────────────────────

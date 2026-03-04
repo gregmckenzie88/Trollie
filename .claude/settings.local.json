@@ -22,7 +22,9 @@
       "Bash(pnpm run:*)",
       "Bash(identify:*)",
       "Bash(sips:*)",
-      "Bash(pnpm exec:*)"
+      "Bash(pnpm exec:*)",
+      "Bash(pnpm build:mac:*)",
+      "Bash(ls:*)"
     ]
   }
 }

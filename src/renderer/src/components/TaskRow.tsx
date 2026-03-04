@@ -30,6 +30,8 @@ interface TaskRowProps {
   onUpdate: (patch: { name?: string; durationSec?: number; soundscape?: Soundscape }) => void
   onDelete: () => void
   onAutoFocusConsumed?: () => void
+  onNameCommitViaEnter?: () => void
+  onBlurRemove?: () => void
 }
 
 export function TaskRow({
@@ -43,7 +45,9 @@ export function TaskRow({
   onPreviewStop,
   onUpdate,
   onDelete,
-  onAutoFocusConsumed
+  onAutoFocusConsumed,
+  onNameCommitViaEnter,
+  onBlurRemove
 }: TaskRowProps): React.JSX.Element {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id
@@ -55,6 +59,7 @@ export function TaskRow({
   }
 
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const enterPressedRef = useRef(false)
 
   const [localName, setLocalName] = useState(task.name)
   const [localMinutes, setLocalMinutes] = useState(String(Math.round(task.durationSec / 60)))
@@ -74,12 +79,30 @@ export function TaskRow({
     setLocalMinutes(String(Math.round(task.durationSec / 60)))
   }, [task.durationSec])
 
-  const commitName = (): void => {
+  const commitName = (e: React.FocusEvent<HTMLInputElement>): void => {
     const trimmed = localName.trim()
+    const wasEnter = enterPressedRef.current
+    enterPressedRef.current = false
+
+    // Check if focus is leaving the task row entirely
+    const row = e.currentTarget.closest('[data-task-row]')
+    const focusLeavingRow = !row || !row.contains(e.relatedTarget as Node)
+
+    // If name is still default and focus is leaving the row, remove the task
+    if (focusLeavingRow && (!trimmed || trimmed === 'New Task') && task.name === 'New Task') {
+      onBlurRemove?.()
+      return
+    }
+
     if (trimmed && trimmed !== task.name) {
       onUpdate({ name: trimmed })
     } else {
       setLocalName(task.name)
+    }
+
+    // If Enter was pressed with a valid (non-default) name, create next task
+    if (wasEnter && trimmed && trimmed !== 'New Task') {
+      onNameCommitViaEnter?.()
     }
   }
 
@@ -139,6 +162,7 @@ export function TaskRow({
     <div
       ref={setNodeRef}
       style={style}
+      data-task-row
       className={cn(
         'group flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors',
         isActive
@@ -181,7 +205,10 @@ export function TaskRow({
         onChange={(e) => setLocalName(e.target.value)}
         onBlur={commitName}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Enter') {
+            enterPressedRef.current = true
+            e.currentTarget.blur()
+          }
         }}
         placeholder="Task name"
         readOnly={isLocked}

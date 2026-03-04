@@ -196,6 +196,7 @@ function App(): React.JSX.Element {
 
   const handleAddTask = useCallback(async (): Promise<void> => {
     if (selectedTrackId === null) return
+    if (tasks.length >= 3) return
     const res = await window.api.db.createTask({
       trackId: selectedTrackId,
       name: 'New Task',
@@ -206,7 +207,7 @@ function App(): React.JSX.Element {
     setTasks((prev) => [...prev, res.data!])
     setAutoFocusTaskId(res.data.id)
     refreshTrackMeta()
-  }, [selectedTrackId, refreshTrackMeta])
+  }, [selectedTrackId, refreshTrackMeta, tasks])
 
   const handleUpdateTask = async (
     id: number,

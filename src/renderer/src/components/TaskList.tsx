@@ -19,6 +19,8 @@ import type { Task, Soundscape } from '../../../shared/ipc'
 import { TaskRow } from './TaskRow'
 import { cn } from '@renderer/lib/utils'
 
+const FREE_TIER_MAX_TASKS = 3
+
 interface TaskListProps {
   tasks: Task[]
   isLocked: boolean
@@ -87,6 +89,8 @@ export function TaskList({
               onUpdate={(patch) => onUpdate(task.id, patch)}
               onDelete={() => onDelete(task.id)}
               onAutoFocusConsumed={onAutoFocusConsumed}
+              onNameCommitViaEnter={tasks.length < FREE_TIER_MAX_TASKS ? onAdd : undefined}
+              onBlurRemove={() => onDelete(task.id)}
             />
           ))}
         </SortableContext>
@@ -98,7 +102,7 @@ export function TaskList({
         </p>
       )}
 
-      {!isLocked && (
+      {!isLocked && tasks.length < FREE_TIER_MAX_TASKS && (
         <button
           onClick={onAdd}
           className={cn(
@@ -109,6 +113,16 @@ export function TaskList({
           <Plus className="h-4 w-4" />
           Add task
         </button>
+      )}
+
+      {!isLocked && tasks.length >= FREE_TIER_MAX_TASKS && (
+        <p className="text-xs text-muted-foreground/70 text-center py-3 px-4">
+          Free tier allows up to {FREE_TIER_MAX_TASKS} tasks per track.{' '}
+          <span className="text-primary/80 cursor-pointer hover:text-primary hover:underline">
+            Upgrade to full version
+          </span>{' '}
+          for unlimited tasks.
+        </p>
       )}
     </div>
   )
