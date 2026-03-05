@@ -116,6 +116,28 @@ export function SettingsPanel({
             </SelectContent>
           </Select>
         </div>
+
+        {/* Task label overlay */}
+        <div className="flex items-center justify-between">
+          <label className="text-xs text-muted-foreground">Show active task on screen</label>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.showTaskLabel}
+            onClick={() => update({ showTaskLabel: !settings.showTaskLabel })}
+            className={cn(
+              'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors',
+              settings.showTaskLabel ? 'bg-primary' : 'bg-muted'
+            )}
+          >
+            <span
+              className={cn(
+                'pointer-events-none block h-4 w-4 rounded-full bg-white shadow-sm transition-transform mt-0.5',
+                settings.showTaskLabel ? 'translate-x-4 ml-0.5' : 'translate-x-0.5'
+              )}
+            />
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -362,7 +362,11 @@ export class DatabaseService {
         map['audioVolume'] !== undefined
           ? Number(map['audioVolume'])
           : DEFAULT_SETTINGS.audioVolume,
-      glowIntensity: (map['glowIntensity'] as GlowIntensity) ?? DEFAULT_SETTINGS.glowIntensity
+      glowIntensity: (map['glowIntensity'] as GlowIntensity) ?? DEFAULT_SETTINGS.glowIntensity,
+      showTaskLabel:
+        map['showTaskLabel'] !== undefined
+          ? map['showTaskLabel'] === 'true'
+          : DEFAULT_SETTINGS.showTaskLabel
     }
   }
 
@@ -374,6 +378,7 @@ export class DatabaseService {
       upsert.run('reminderIntervalMin', String(settings.reminderIntervalMin))
       upsert.run('audioVolume', String(settings.audioVolume))
       upsert.run('glowIntensity', settings.glowIntensity)
+      upsert.run('showTaskLabel', String(settings.showTaskLabel))
     })
     save()
   }

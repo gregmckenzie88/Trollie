@@ -32,6 +32,8 @@ import type {
   OverlayReportStatusRequest,
   OverlayVisibilityPayload,
   OverlayGlowIntensityPayload,
+  OverlayTaskLabelPayload,
+  OverlayMenuBarHeightPayload,
   AppSettings,
   SettingsSaveRequest
 } from '../shared/ipc'
@@ -90,6 +92,8 @@ export interface TrollieAPI {
 export interface OverlayAPI {
   onVisibilityChange(cb: (payload: OverlayVisibilityPayload) => void): () => void
   onGlowIntensity(cb: (payload: OverlayGlowIntensityPayload) => void): () => void
+  onTaskLabel(cb: (payload: OverlayTaskLabelPayload) => void): () => void
+  onMenuBarHeight(cb: (payload: OverlayMenuBarHeightPayload) => void): () => void
 }
 
 declare global {

@@ -26,6 +26,7 @@ export function registerSettingsHandlers(
       db.saveSettings(req.settings)
       voice.setReminderInterval(req.settings.reminderIntervalMin)
       overlay.setGlowIntensity(req.settings.glowIntensity)
+      overlay.setShowTaskLabel(req.settings.showTaskLabel)
     })
   )
 

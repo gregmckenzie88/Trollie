@@ -250,6 +250,8 @@ export const OVERLAY_CHANNELS = {
   // Main → Overlay renderer (push via webContents.send)
   SET_VISIBILITY: 'overlay:setVisibility',
   SET_GLOW_INTENSITY: 'overlay:setGlowIntensity',
+  SET_TASK_LABEL: 'overlay:setTaskLabel',
+  SET_MENU_BAR_HEIGHT: 'overlay:setMenuBarHeight',
   // Renderer → Main (invoke/handle)
   REPORT_STATUS: 'overlay:reportStatus'
 } as const
@@ -262,10 +264,19 @@ export interface OverlayVisibilityPayload {
 
 export interface OverlayReportStatusRequest {
   status: 'idle' | 'playing' | 'paused' | 'buffering' | 'completed'
+  taskName?: string | null
 }
 
 export interface OverlayGlowIntensityPayload {
   intensity: GlowIntensity
+}
+
+export interface OverlayTaskLabelPayload {
+  taskName: string | null
+}
+
+export interface OverlayMenuBarHeightPayload {
+  height: number
 }
 
 // ─── Settings IPC Channels ──────────────────────────────────────────────────
@@ -285,12 +296,14 @@ export interface AppSettings {
   reminderIntervalMin: number
   audioVolume: number
   glowIntensity: GlowIntensity
+  showTaskLabel: boolean
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   reminderIntervalMin: 5,
   audioVolume: 0.7,
-  glowIntensity: 'normal'
+  glowIntensity: 'normal',
+  showTaskLabel: true
 }
 
 // ─── Settings Request Types ─────────────────────────────────────────────────

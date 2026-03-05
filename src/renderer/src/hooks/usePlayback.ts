@@ -259,11 +259,15 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     window.api.timer.addTime({ seconds })
   }, [])
 
-  // ─── Notify main process of status changes (for overlay glow) ──────────
+  // ─── Notify main process of status changes (for overlay glow + task label)
 
   useEffect(() => {
-    window.api.overlay.reportStatus({ status: state.status })
-  }, [state.status])
+    const currentTask = tasks[state.currentTaskIndex]
+    window.api.overlay.reportStatus({
+      status: state.status,
+      taskName: currentTask?.name ?? null
+    })
+  }, [state.status, state.currentTaskIndex, tasks])
 
   // ─── Return ─────────────────────────────────────────────────────────────
 

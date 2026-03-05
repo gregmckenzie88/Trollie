@@ -120,6 +120,7 @@ app.whenReady().then(() => {
   const initialSettings = db.getSettings()
   voice.setReminderInterval(initialSettings.reminderIntervalMin)
   overlay.setGlowIntensity(initialSettings.glowIntensity)
+  overlay.setShowTaskLabel(initialSettings.showTaskLabel)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

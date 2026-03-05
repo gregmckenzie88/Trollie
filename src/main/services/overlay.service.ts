@@ -5,6 +5,8 @@ import { OVERLAY_CHANNELS } from '../../shared/ipc'
 import type {
   OverlayVisibilityPayload,
   OverlayGlowIntensityPayload,
+  OverlayTaskLabelPayload,
+  OverlayMenuBarHeightPayload,
   GlowIntensity
 } from '../../shared/ipc'
 
@@ -14,6 +16,8 @@ export class OverlayService {
   private ready = false
   private pendingVisible: boolean | null = null
   private currentGlowIntensity: GlowIntensity = 'normal'
+  private currentTaskName: string | null = null
+  private showTaskLabel = true
 
   create(): void {
     if (this.window && !this.window.isDestroyed()) return
@@ -79,6 +83,8 @@ export class OverlayService {
         this.pendingVisible = null
       }
       this.sendGlowIntensity(this.currentGlowIntensity)
+      this.sendMenuBarHeight()
+      this.sendTaskLabel(this.showTaskLabel ? this.currentTaskName : null)
     })
 
     this.window.webContents.once('did-fail-load', (_event, code, desc) => {
@@ -122,12 +128,25 @@ export class OverlayService {
       width: bounds.width,
       height: bounds.height
     })
+    if (this.ready) this.sendMenuBarHeight()
   }
 
   setGlowIntensity(intensity: GlowIntensity): void {
     this.currentGlowIntensity = intensity
     if (!this.window || this.window.isDestroyed() || !this.ready) return
     this.sendGlowIntensity(intensity)
+  }
+
+  setTaskLabel(taskName: string | null): void {
+    this.currentTaskName = taskName
+    if (!this.window || this.window.isDestroyed() || !this.ready) return
+    this.sendTaskLabel(this.showTaskLabel ? taskName : null)
+  }
+
+  setShowTaskLabel(show: boolean): void {
+    this.showTaskLabel = show
+    if (!this.window || this.window.isDestroyed() || !this.ready) return
+    this.sendTaskLabel(show ? this.currentTaskName : null)
   }
 
   destroy(): void {
@@ -150,5 +169,19 @@ export class OverlayService {
     if (!this.window || this.window.isDestroyed()) return
     const payload: OverlayGlowIntensityPayload = { intensity }
     this.window.webContents.send(OVERLAY_CHANNELS.SET_GLOW_INTENSITY, payload)
+  }
+
+  private sendTaskLabel(taskName: string | null): void {
+    if (!this.window || this.window.isDestroyed()) return
+    const payload: OverlayTaskLabelPayload = { taskName }
+    this.window.webContents.send(OVERLAY_CHANNELS.SET_TASK_LABEL, payload)
+  }
+
+  private sendMenuBarHeight(): void {
+    if (!this.window || this.window.isDestroyed()) return
+    const display = screen.getPrimaryDisplay()
+    const height = display.workArea.y - display.bounds.y
+    const payload: OverlayMenuBarHeightPayload = { height }
+    this.window.webContents.send(OVERLAY_CHANNELS.SET_MENU_BAR_HEIGHT, payload)
   }
 }

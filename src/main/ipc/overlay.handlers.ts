@@ -14,6 +14,10 @@ function wrap(fn: () => void): IpcResult<void> {
 
 export function registerOverlayHandlers(overlay: OverlayService): void {
   ipcMain.handle(OVERLAY_CHANNELS.REPORT_STATUS, (_, req: OverlayReportStatusRequest) =>
-    wrap(() => overlay.setVisible(req.status === 'playing' || req.status === 'buffering'))
+    wrap(() => {
+      const active = req.status === 'playing' || req.status === 'buffering'
+      overlay.setVisible(active)
+      overlay.setTaskLabel(active ? (req.taskName ?? null) : null)
+    })
   )
 }
