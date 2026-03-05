@@ -22,6 +22,7 @@ mac:
   extendInfo:
     NSMicrophoneUsageDescription: Trollie uses the microphone for hands-free voice commands.
     NSDocumentsFolderUsageDescription: Trollie stores session data in your Documents folder.
+  identity: null
   notarize: false
 dmg:
   artifactName: ${productName}-${version}.${ext}
