@@ -134,20 +134,34 @@ function App(): React.JSX.Element {
     )
   }, [])
 
-  // Load tasks when selected track changes
+  // Load tasks when selected track changes; auto-create a default task if track is empty
   useEffect(() => {
     if (selectedTrackId === null) {
       setTasks([])
       return
     }
-    window.api.db.getTasksByTrack({ trackId: selectedTrackId }).then((res) => {
-      if (res.ok && res.data) {
+    const trackId = selectedTrackId
+    window.api.db.getTasksByTrack({ trackId }).then(async (res) => {
+      if (res.ok && res.data && res.data.length > 0) {
         setTasks(res.data)
+        return
+      }
+      // Track has no tasks — create a default placeholder
+      const taskRes = await window.api.db.createTask({
+        trackId,
+        name: 'New Task',
+        durationSec: 300,
+        soundscape: 'none'
+      })
+      if (taskRes.ok && taskRes.data) {
+        setTasks([taskRes.data])
+        setAutoFocusTaskId(taskRes.data.id)
+        refreshTrackMeta()
       } else {
         setTasks([])
       }
     })
-  }, [selectedTrackId])
+  }, [selectedTrackId, refreshTrackMeta])
 
   // Load global stats on mount and when sessions end (status starts as 'idle', so this covers mount)
   useEffect(() => {

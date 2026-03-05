@@ -232,7 +232,6 @@ export function TaskRow({
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
-        <Volume2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <div className="w-32">
           <Select
             value={task.soundscape}
@@ -254,6 +253,7 @@ export function TaskRow({
             </SelectContent>
           </Select>
         </div>
+        <Volume2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         {!isLocked && (
           <Button
             variant="ghost"
@@ -279,7 +279,7 @@ export function TaskRow({
         <Button
           variant="ghost"
           size="icon"
-          className="opacity-0 group-hover:opacity-100 shrink-0"
+          className="shrink-0 text-muted-foreground/60 hover:text-destructive"
           onClick={onDelete}
           title="Delete task"
         >

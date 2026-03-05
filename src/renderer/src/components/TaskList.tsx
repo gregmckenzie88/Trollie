@@ -96,12 +96,6 @@ export function TaskList({
         </SortableContext>
       </DndContext>
 
-      {!isLocked && tasks.length === 0 && (
-        <p className="text-sm text-muted-foreground text-center py-6">
-          Add your first task to start building this track.
-        </p>
-      )}
-
       {!isLocked && tasks.length < FREE_TIER_MAX_TASKS && (
         <button
           onClick={onAdd}
