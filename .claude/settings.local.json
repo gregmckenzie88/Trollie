@@ -24,7 +24,8 @@
       "Bash(sips:*)",
       "Bash(pnpm exec:*)",
       "Bash(pnpm build:mac:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(pnpm build:unpack:*)"
     ]
   }
 }

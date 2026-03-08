@@ -238,7 +238,7 @@ function App(): React.JSX.Element {
     setTasks((prev) => [...prev, res.data!])
     setAutoFocusTaskId(res.data.id)
     refreshTrackMeta()
-  }, [selectedTrackId, refreshTrackMeta, tasks])
+  }, [selectedTrackId, refreshTrackMeta, tasks, isLicensed])
 
   const handleUpdateTask = async (
     id: number,
