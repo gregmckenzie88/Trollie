@@ -87,6 +87,12 @@ export interface TrollieAPI {
     getLastTrack(): Promise<IpcResult<number | null>>
     setLastTrack(trackId: number): Promise<IpcResult<void>>
   }
+  license: {
+    getStatus(): Promise<IpcResult<boolean>>
+    activate(token: string): Promise<IpcResult<boolean>>
+    upgrade(): Promise<IpcResult<void>>
+    onActivated(cb: (licensed: boolean) => void): () => void
+  }
 }
 
 export interface OverlayAPI {

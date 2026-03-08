@@ -5,7 +5,8 @@ import {
   TIMER_CHANNELS,
   VOICE_CHANNELS,
   OVERLAY_CHANNELS,
-  SETTINGS_CHANNELS
+  SETTINGS_CHANNELS,
+  LICENSE_CHANNELS
 } from '../shared/ipc'
 import type {
   IpcResult,
@@ -146,6 +147,20 @@ const api = {
       ipcRenderer.invoke(SETTINGS_CHANNELS.GET_LAST_TRACK),
     setLastTrack: (trackId: number): Promise<IpcResult<void>> =>
       ipcRenderer.invoke(SETTINGS_CHANNELS.SET_LAST_TRACK, trackId)
+  },
+
+  license: {
+    getStatus: (): Promise<IpcResult<boolean>> =>
+      ipcRenderer.invoke(LICENSE_CHANNELS.GET_STATUS),
+    activate: (token: string): Promise<IpcResult<boolean>> =>
+      ipcRenderer.invoke(LICENSE_CHANNELS.ACTIVATE, token),
+    upgrade: (): Promise<IpcResult<void>> =>
+      ipcRenderer.invoke(LICENSE_CHANNELS.UPGRADE),
+    onActivated: (cb: (licensed: boolean) => void): (() => void) => {
+      const handler = (_: Electron.IpcRendererEvent, licensed: boolean): void => cb(licensed)
+      ipcRenderer.on(LICENSE_CHANNELS.ACTIVATED, handler)
+      return () => ipcRenderer.removeListener(LICENSE_CHANNELS.ACTIVATED, handler)
+    }
   }
 }
 

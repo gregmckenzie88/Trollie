@@ -34,6 +34,8 @@ interface TaskListProps {
   onDelete: (id: number) => void
   onReorder: (orderedIds: number[]) => void
   onAutoFocusConsumed?: () => void
+  isLicensed: boolean
+  onUpgrade: () => void
 }
 
 export function TaskList({
@@ -45,7 +47,9 @@ export function TaskList({
   onUpdate,
   onDelete,
   onReorder,
-  onAutoFocusConsumed
+  onAutoFocusConsumed,
+  isLicensed,
+  onUpgrade
 }: TaskListProps): React.JSX.Element {
   const [previewingTaskId, setPreviewingTaskId] = useState<number | null>(null)
 
@@ -89,30 +93,33 @@ export function TaskList({
               onUpdate={(patch) => onUpdate(task.id, patch)}
               onDelete={() => onDelete(task.id)}
               onAutoFocusConsumed={onAutoFocusConsumed}
-              onNameCommitViaEnter={tasks.length < FREE_TIER_MAX_TASKS ? onAdd : undefined}
+              onNameCommitViaEnter={
+                !isLicensed && tasks.length >= FREE_TIER_MAX_TASKS ? undefined : onAdd
+              }
               onBlurRemove={() => onDelete(task.id)}
             />
           ))}
         </SortableContext>
       </DndContext>
 
-      {!isLocked && tasks.length < FREE_TIER_MAX_TASKS && (
-        <button
-          onClick={onAdd}
-          className={cn(
-            'flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground',
-            'hover:text-foreground hover:bg-accent rounded-md transition-colors mt-1'
-          )}
-        >
-          <Plus className="h-4 w-4" />
-          Add task
-        </button>
-      )}
+      {!isLocked &&
+        !(!isLicensed && tasks.length >= FREE_TIER_MAX_TASKS) && (
+          <button
+            onClick={onAdd}
+            className={cn(
+              'flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground',
+              'hover:text-foreground hover:bg-accent rounded-md transition-colors mt-1'
+            )}
+          >
+            <Plus className="h-4 w-4" />
+            Add task
+          </button>
+        )}
 
-      {!isLocked && tasks.length >= FREE_TIER_MAX_TASKS && (
+      {!isLicensed && !isLocked && tasks.length >= FREE_TIER_MAX_TASKS && (
         <p className="text-xs text-muted-foreground/70 text-center py-3 px-4">
           Free tier allows up to {FREE_TIER_MAX_TASKS} tasks per track.{' '}
-          <span className="text-primary/80 cursor-pointer hover:text-primary hover:underline">
+          <span className="text-primary/80 cursor-pointer hover:text-primary hover:underline" onClick={onUpgrade}>
             Upgrade to full version
           </span>{' '}
           for unlimited tasks.

@@ -1,7 +1,8 @@
 import type { Task, Soundscape } from '../../../shared/ipc'
-import type { PlaybackStatus } from '../hooks/usePlayback'
-import { Volume2 } from 'lucide-react'
+import type { PlaybackStatus, PlaybackControls } from '../hooks/usePlayback'
+import { Volume2, SkipBack, SkipForward } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
+import { Button } from './ui/button'
 
 interface SessionViewProps {
   tasks: Task[]
@@ -9,6 +10,7 @@ interface SessionViewProps {
   remainingSec: number
   status: PlaybackStatus
   lastAnnouncement: string | null
+  controls: PlaybackControls
 }
 
 const SOUNDSCAPE_LABELS: Record<Exclude<Soundscape, 'none'>, string> = {
@@ -30,7 +32,8 @@ export function SessionView({
   currentTaskIndex,
   remainingSec,
   status,
-  lastAnnouncement
+  lastAnnouncement,
+  controls
 }: SessionViewProps): React.JSX.Element {
   const currentTask = tasks[currentTaskIndex]
   const isBuffering = status === 'buffering'
@@ -136,6 +139,34 @@ export function SessionView({
             )
           })}
         </div>
+
+        {/* Skip controls */}
+        {!isBuffering && (
+          <div className="flex items-center justify-center gap-3 mt-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={controls.skipToPrevious}
+              disabled={currentTaskIndex === 0}
+              title="Previous task"
+              className="text-muted-foreground"
+            >
+              <SkipBack className="h-3.5 w-3.5 mr-1" />
+              Prev
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={controls.skipToNext}
+              disabled={currentTaskIndex >= tasks.length - 1}
+              title="Next task"
+              className="text-muted-foreground"
+            >
+              Next
+              <SkipForward className="h-3.5 w-3.5 ml-1" />
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   )

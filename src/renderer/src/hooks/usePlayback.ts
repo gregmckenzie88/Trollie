@@ -21,6 +21,7 @@ export interface PlaybackControls {
   resume: () => void
   stop: () => void
   skipToNext: () => void
+  skipToPrevious: () => void
   addTime: (seconds: number) => void
 }
 
@@ -255,6 +256,44 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     executeBufferTransition()
   }, [executeBufferTransition])
 
+  const skipToPrevious = useCallback(async (): Promise<void> => {
+    const s = stateRef.current
+    if (s.status !== 'playing' && s.status !== 'paused') return
+    if (s.currentTaskIndex === 0) return
+
+    if (bufferTimeoutRef.current) {
+      clearTimeout(bufferTimeoutRef.current)
+      bufferTimeoutRef.current = null
+    }
+
+    window.api.timer.stop()
+    audioEngine.fadeOut(FADE_DURATION_MS / 1000)
+
+    const prevIndex = s.currentTaskIndex - 1
+    const prevTask = tasksRef.current[prevIndex]
+
+    setTimeout(async () => {
+      audioEngine.stop()
+      audioEngine.play(prevTask.soundscape)
+      audioEngine.fadeIn(FADE_DURATION_MS / 1000)
+
+      const timerRes = await window.api.timer.start({ durationSec: prevTask.durationSec })
+      if (!timerRes.ok) {
+        audioEngine.stop()
+        setState(INITIAL_STATE)
+        return
+      }
+
+      setState((prev) => ({
+        ...prev,
+        status: 'playing',
+        currentTaskIndex: prevIndex,
+        remainingSec: prevTask.durationSec,
+        skipped: false
+      }))
+    }, FADE_DURATION_MS)
+  }, [])
+
   const addTime = useCallback((seconds: number): void => {
     window.api.timer.addTime({ seconds })
   }, [])
@@ -279,6 +318,7 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     resume,
     stop: stopPlayback,
     skipToNext,
+    skipToPrevious,
     addTime
   }
 

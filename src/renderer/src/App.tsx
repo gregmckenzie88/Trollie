@@ -13,12 +13,15 @@ import { useVoice, type VoiceCallbacks } from './hooks/useVoice'
 import { useKeyboardShortcuts, type ShortcutCallbacks } from './hooks/useKeyboardShortcuts'
 import { useSettings } from './hooks/useSettings'
 
+const FREE_TIER_MAX_TASKS = 3
+
 function App(): React.JSX.Element {
   const [tracks, setTracks] = useState<TrackWithMeta[]>([])
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [tasks, setTasks] = useState<Task[]>([])
   const [autoEditTrackId, setAutoEditTrackId] = useState<number | null>(null)
   const [autoFocusTaskId, setAutoFocusTaskId] = useState<number | null>(null)
+  const [isLicensed, setIsLicensed] = useState(true) // default true until loaded
 
   const { state: playback, controls } = usePlayback(tasks, selectedTrackId)
 
@@ -115,6 +118,16 @@ function App(): React.JSX.Element {
     }
   }, [playback.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    window.api.license.getStatus().then((res) => {
+      if (res.ok) setIsLicensed(res.data ?? false)
+    })
+    const cleanup = window.api.license.onActivated((licensed) => {
+      setIsLicensed(licensed)
+    })
+    return cleanup
+  }, [])
+
   // Load tracks on mount, restoring the last viewed track if available
   const refreshTrackMeta = useCallback(async (): Promise<void> => {
     const res = await window.api.db.getAllTracksWithMeta()
@@ -206,11 +219,15 @@ function App(): React.JSX.Element {
     window.api.settings.setLastTrack(id)
   }
 
+  const handleUpgrade = useCallback(() => {
+    window.api.license.upgrade()
+  }, [])
+
   // ─── Task handlers ─────────────────────────────────────────────────────────
 
   const handleAddTask = useCallback(async (): Promise<void> => {
     if (selectedTrackId === null) return
-    if (tasks.length >= 3) return
+    if (!isLicensed && tasks.length >= FREE_TIER_MAX_TASKS) return
     const res = await window.api.db.createTask({
       trackId: selectedTrackId,
       name: 'New Task',
@@ -308,6 +325,7 @@ function App(): React.JSX.Element {
                 remainingSec={playback.remainingSec}
                 status={playback.status}
                 lastAnnouncement={voiceState.lastAnnouncement}
+                controls={controls}
               />
             ) : (
               <div className="flex-1 overflow-y-auto px-6 py-4">
@@ -321,6 +339,8 @@ function App(): React.JSX.Element {
                   onDelete={handleDeleteTask}
                   onReorder={handleReorder}
                   onAutoFocusConsumed={() => setAutoFocusTaskId(null)}
+                  isLicensed={isLicensed}
+                  onUpgrade={handleUpgrade}
                 />
               </div>
             )}

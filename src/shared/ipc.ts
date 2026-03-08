@@ -311,3 +311,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
 export interface SettingsSaveRequest {
   settings: AppSettings
 }
+
+// ─── License IPC Channels ──────────────────────────────────────────────────
+
+export const LICENSE_CHANNELS = {
+  GET_STATUS: 'license:getStatus',
+  ACTIVATE: 'license:activate',
+  UPGRADE: 'license:upgrade',
+  // Main → Renderer push event
+  ACTIVATED: 'license:activated'
+} as const

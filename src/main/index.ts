@@ -22,6 +22,9 @@ import { registerVoiceHandlers } from './ipc/voice.handlers'
 import { OverlayService } from './services/overlay.service'
 import { registerOverlayHandlers } from './ipc/overlay.handlers'
 import { registerSettingsHandlers } from './ipc/settings.handlers'
+import { LicenseService } from './services/license.service'
+import { registerLicenseHandlers } from './ipc/license.handlers'
+import { LICENSE_CHANNELS } from '../shared/ipc'
 
 let db: DatabaseService
 let mainWindow: BrowserWindow | null = null
@@ -43,6 +46,7 @@ const sttProvider = new WhisperSttProvider(
 )
 const voice = new VoiceService(ttsProvider, sttProvider)
 const overlay = new OverlayService()
+let license: LicenseService
 
 const appIcon = nativeImage.createFromPath(
   join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'resources', 'icon.png')
@@ -193,6 +197,12 @@ app.whenReady().then(() => {
   ])
   Menu.setApplicationMenu(menu)
 
+  // Register trollie:// deep link protocol
+  app.setAsDefaultProtocolClient('trollie')
+
+  license = new LicenseService()
+  registerLicenseHandlers(license)
+
   createWindow()
 
   screen.on('display-metrics-changed', () => overlay.repositionToDisplay())
@@ -222,5 +232,22 @@ app.on('before-quit', () => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
+  }
+})
+
+// macOS deep link handler
+app.on('open-url', (event, url) => {
+  event.preventDefault()
+  try {
+    const parsed = new URL(url)
+    if (parsed.hostname === 'activate' || parsed.pathname === '//activate') {
+      const token = parsed.searchParams.get('token')
+      if (token && license.activate(token)) {
+        // Push activation event to renderer
+        mainWindow?.webContents.send(LICENSE_CHANNELS.ACTIVATED, true)
+      }
+    }
+  } catch {
+    // Ignore malformed URLs
   }
 })
