@@ -29,6 +29,15 @@ mac:
     NSDocumentsFolderUsageDescription: Trollie stores session data in your Documents folder.
   identity: null
   notarize: false
+win:
+  target:
+    - nsis
+    - zip
+  icon: resources/icon.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: ${productName}-${version}-setup.${ext}
 dmg:
   artifactName: ${productName}-${version}.${ext}
 npmRebuild: false
