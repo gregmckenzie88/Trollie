@@ -1,7 +1,7 @@
 {
   "name": "trolley",
   "productName": "Trollie",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Trollie — audio-guided focus sessions",
   "main": "./out/main/index.js",
   "author": {
