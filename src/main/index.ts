@@ -100,9 +100,6 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   app.name = 'Trollie'
-  if (process.platform === 'darwin' && app.dock) {
-    app.dock.setIcon(appIcon)
-  }
   electronApp.setAppUserModelId('com.trolley.trollie')
 
   app.setAboutPanelOptions({
