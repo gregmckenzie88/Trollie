@@ -1,31 +1,38 @@
 import type { SoundscapeFactory } from './types'
+import brownUrl from '../../assets/audio/brown.mp3'
 
-// Brown noise via integrated random walk.
-// Uses ScriptProcessorNode (deprecated but avoids separate worklet file for Phase 3).
+// Brown noise: looping mp3 audio file.
 export const createBrownNoise: SoundscapeFactory = (ctx, masterGain) => {
-  const bufferSize = 4096
-  const processor = ctx.createScriptProcessor(bufferSize, 0, 1)
-  let lastOut = 0
+  let source: AudioBufferSourceNode | null = null
+  let stopped = false
 
-  processor.onaudioprocess = (e): void => {
-    const output = e.outputBuffer.getChannelData(0)
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1
-      output[i] = (lastOut + 0.02 * white) / 1.02
-      lastOut = output[i]
-      output[i] *= 3.5
-    }
-  }
-
-  processor.connect(masterGain)
+  fetch(brownUrl)
+    .then((res) => res.arrayBuffer())
+    .then((buf) => ctx.decodeAudioData(buf))
+    .then((audioBuffer) => {
+      if (stopped) return
+      source = ctx.createBufferSource()
+      source.buffer = audioBuffer
+      source.loop = true
+      source.connect(masterGain)
+      source.start()
+    })
 
   return {
     start() {
-      /* already running on connect */
+      /* source starts after decode */
     },
     stop() {
-      processor.onaudioprocess = null
-      processor.disconnect()
+      stopped = true
+      if (source) {
+        try {
+          source.stop()
+        } catch {
+          /* already stopped */
+        }
+        source.disconnect()
+        source = null
+      }
     }
   }
 }

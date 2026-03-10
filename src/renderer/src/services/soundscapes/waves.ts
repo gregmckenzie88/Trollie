@@ -1,60 +1,38 @@
 import type { SoundscapeFactory } from './types'
+import wavesUrl from '../../assets/audio/waves.mp3'
 
-// Ocean waves: low-pass filtered noise with slow LFO amplitude modulation.
+// Ocean waves: looping mp3 audio file.
 export const createWaves: SoundscapeFactory = (ctx, masterGain) => {
-  const bufferSize = ctx.sampleRate * 3
-  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1
+  let source: AudioBufferSourceNode | null = null
+  let stopped = false
 
-  const source = ctx.createBufferSource()
-  source.buffer = buffer
-  source.loop = true
-
-  const lowpass = ctx.createBiquadFilter()
-  lowpass.type = 'lowpass'
-  lowpass.frequency.value = 400
-
-  // LFO for wave swell — ~12s period
-  const lfo = ctx.createOscillator()
-  lfo.frequency.value = 0.08
-
-  const lfoGain = ctx.createGain()
-  lfoGain.gain.value = 0.4
-
-  const carrierGain = ctx.createGain()
-  carrierGain.gain.value = 0.6
-
-  lfo.connect(lfoGain)
-  lfoGain.connect(carrierGain.gain)
-  source.connect(lowpass)
-  lowpass.connect(carrierGain)
-  carrierGain.connect(masterGain)
-
-  // Steady base level beneath the modulation
-  const baseGain = ctx.createGain()
-  baseGain.gain.value = 0.3
-  lowpass.connect(baseGain)
-  baseGain.connect(masterGain)
+  fetch(wavesUrl)
+    .then((res) => res.arrayBuffer())
+    .then((buf) => ctx.decodeAudioData(buf))
+    .then((audioBuffer) => {
+      if (stopped) return
+      source = ctx.createBufferSource()
+      source.buffer = audioBuffer
+      source.loop = true
+      source.connect(masterGain)
+      source.start()
+    })
 
   return {
     start() {
-      source.start()
-      lfo.start()
+      /* source starts after decode */
     },
     stop() {
-      try {
-        source.stop()
-        lfo.stop()
-      } catch {
-        /* already stopped */
+      stopped = true
+      if (source) {
+        try {
+          source.stop()
+        } catch {
+          /* already stopped */
+        }
+        source.disconnect()
+        source = null
       }
-      source.disconnect()
-      lowpass.disconnect()
-      lfo.disconnect()
-      lfoGain.disconnect()
-      carrierGain.disconnect()
-      baseGain.disconnect()
     }
   }
 }
