@@ -13,6 +13,7 @@
     "build": "pnpm typecheck && electron-vite build && electron-builder",
     "build:mac": "pnpm typecheck && electron-vite build && electron-builder --mac",
     "build:win": "pnpm typecheck && electron-vite build && electron-builder --win",
+    "build:linux": "pnpm typecheck && electron-vite build && electron-builder --linux",
     "build:unpack": "electron-vite build && electron-builder --dir",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",

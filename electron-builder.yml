@@ -34,6 +34,13 @@ win:
     - nsis
     - zip
   icon: resources/icon.png
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: resources/icon.png
+  category: Utility
+  maintainer: Trolley
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
