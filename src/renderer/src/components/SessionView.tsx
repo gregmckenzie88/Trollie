@@ -73,7 +73,7 @@ export function SessionView({
         <div
           className={cn(
             'text-5xl font-mono tabular-nums font-light',
-            remainingSec <= 60 && 'text-destructive'
+            remainingSec <= 60 && 'text-[#ff4444]'
           )}
         >
           {formatTimer(remainingSec)}

@@ -54,7 +54,7 @@ export function PlaybackControls({
                 {currentTaskName}
               </span>
               <span
-                className={cn('font-mono tabular-nums', remainingSec <= 60 && 'text-destructive')}
+                className={cn('font-mono tabular-nums', remainingSec <= 60 && 'text-[#ff4444]')}
               >
                 {formatTime(remainingSec)}
               </span>

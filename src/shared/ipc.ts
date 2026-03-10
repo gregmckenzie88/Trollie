@@ -265,6 +265,7 @@ export interface OverlayVisibilityPayload {
 export interface OverlayReportStatusRequest {
   status: 'idle' | 'playing' | 'paused' | 'buffering' | 'completed'
   taskName?: string | null
+  remainingSec?: number | null
 }
 
 export interface OverlayGlowIntensityPayload {
@@ -273,6 +274,7 @@ export interface OverlayGlowIntensityPayload {
 
 export interface OverlayTaskLabelPayload {
   taskName: string | null
+  remainingSec: number | null
 }
 
 export interface OverlayMenuBarHeightPayload {

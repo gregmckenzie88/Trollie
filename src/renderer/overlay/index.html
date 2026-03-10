@@ -98,11 +98,23 @@
       #task-label.visible {
         opacity: 1;
       }
+
+      #task-separator {
+        display: none;
+      }
+
+      #task-separator.visible {
+        display: inline;
+      }
+
+      #task-time.urgent {
+        color: #ff4444;
+      }
     </style>
   </head>
   <body>
     <div id="glow"></div>
-    <div id="task-label"></div>
+    <div id="task-label"><span id="task-name"></span><span id="task-separator"> &#8212; </span><span id="task-time"></span></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

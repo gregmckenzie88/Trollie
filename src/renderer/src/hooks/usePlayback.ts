@@ -304,9 +304,10 @@ export function usePlayback(tasks: Task[], trackId: number | null): UsePlaybackR
     const currentTask = tasks[state.currentTaskIndex]
     window.api.overlay.reportStatus({
       status: state.status,
-      taskName: currentTask?.name ?? null
+      taskName: currentTask?.name ?? null,
+      remainingSec: state.remainingSec
     })
-  }, [state.status, state.currentTaskIndex, tasks])
+  }, [state.status, state.currentTaskIndex, state.remainingSec, tasks])
 
   // ─── Return ─────────────────────────────────────────────────────────────
 

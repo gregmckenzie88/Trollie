@@ -17,6 +17,7 @@ export class OverlayService {
   private pendingVisible: boolean | null = null
   private currentGlowIntensity: GlowIntensity = 'normal'
   private currentTaskName: string | null = null
+  private currentRemainingSec: number | null = null
   private showTaskLabel = true
 
   create(): void {
@@ -84,7 +85,10 @@ export class OverlayService {
       }
       this.sendGlowIntensity(this.currentGlowIntensity)
       this.sendMenuBarHeight()
-      this.sendTaskLabel(this.showTaskLabel ? this.currentTaskName : null)
+      this.sendTaskLabel(
+        this.showTaskLabel ? this.currentTaskName : null,
+        this.showTaskLabel ? this.currentRemainingSec : null
+      )
     })
 
     this.window.webContents.once('did-fail-load', (_event, code, desc) => {
@@ -137,16 +141,23 @@ export class OverlayService {
     this.sendGlowIntensity(intensity)
   }
 
-  setTaskLabel(taskName: string | null): void {
+  setTaskLabel(taskName: string | null, remainingSec: number | null = null): void {
     this.currentTaskName = taskName
+    this.currentRemainingSec = remainingSec
     if (!this.window || this.window.isDestroyed() || !this.ready) return
-    this.sendTaskLabel(this.showTaskLabel ? taskName : null)
+    this.sendTaskLabel(
+      this.showTaskLabel ? taskName : null,
+      this.showTaskLabel ? remainingSec : null
+    )
   }
 
   setShowTaskLabel(show: boolean): void {
     this.showTaskLabel = show
     if (!this.window || this.window.isDestroyed() || !this.ready) return
-    this.sendTaskLabel(show ? this.currentTaskName : null)
+    this.sendTaskLabel(
+      show ? this.currentTaskName : null,
+      show ? this.currentRemainingSec : null
+    )
   }
 
   destroy(): void {
@@ -171,9 +182,9 @@ export class OverlayService {
     this.window.webContents.send(OVERLAY_CHANNELS.SET_GLOW_INTENSITY, payload)
   }
 
-  private sendTaskLabel(taskName: string | null): void {
+  private sendTaskLabel(taskName: string | null, remainingSec: number | null = null): void {
     if (!this.window || this.window.isDestroyed()) return
-    const payload: OverlayTaskLabelPayload = { taskName }
+    const payload: OverlayTaskLabelPayload = { taskName, remainingSec }
     this.window.webContents.send(OVERLAY_CHANNELS.SET_TASK_LABEL, payload)
   }
 

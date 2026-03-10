@@ -17,7 +17,10 @@ export function registerOverlayHandlers(overlay: OverlayService): void {
     wrap(() => {
       const active = req.status === 'playing' || req.status === 'buffering'
       overlay.setVisible(active)
-      overlay.setTaskLabel(active ? (req.taskName ?? null) : null)
+      overlay.setTaskLabel(
+        active ? (req.taskName ?? null) : null,
+        active ? (req.remainingSec ?? null) : null
+      )
     })
   )
 }
