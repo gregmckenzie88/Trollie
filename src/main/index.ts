@@ -115,7 +115,7 @@ app.whenReady().then(() => {
   registerTimerHandlers(timer)
   registerVoiceHandlers(voice)
   registerOverlayHandlers(overlay)
-  registerSettingsHandlers(db, voice, overlay)
+  registerSettingsHandlers(db, voice, overlay, ttsProvider)
 
   // Wire timer ticks to voice service so reminders fire at exact minute boundaries
   timer.onTick((remainingSec) => voice.handleTimerTick(remainingSec))
@@ -125,6 +125,7 @@ app.whenReady().then(() => {
   voice.setReminderInterval(initialSettings.reminderIntervalMin)
   overlay.setGlowIntensity(initialSettings.glowIntensity)
   overlay.setShowTaskLabel(initialSettings.showTaskLabel)
+  ttsProvider.setVoice(initialSettings.voiceId)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

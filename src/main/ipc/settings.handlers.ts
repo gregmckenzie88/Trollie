@@ -4,6 +4,7 @@ import type { IpcResult, AppSettings, SettingsSaveRequest } from '../../shared/i
 import type { DatabaseService } from '../services/database.service'
 import type { VoiceService } from '../services/voice.service'
 import type { OverlayService } from '../services/overlay.service'
+import type { ITtsProvider } from '../voice/tts-provider.interface'
 
 function wrap<T>(fn: () => T): IpcResult<T> {
   try {
@@ -17,7 +18,8 @@ function wrap<T>(fn: () => T): IpcResult<T> {
 export function registerSettingsHandlers(
   db: DatabaseService,
   voice: VoiceService,
-  overlay: OverlayService
+  overlay: OverlayService,
+  ttsProvider: ITtsProvider
 ): void {
   ipcMain.handle(SETTINGS_CHANNELS.GET, () => wrap<AppSettings>(() => db.getSettings()))
 
@@ -27,6 +29,7 @@ export function registerSettingsHandlers(
       voice.setReminderInterval(req.settings.reminderIntervalMin)
       overlay.setGlowIntensity(req.settings.glowIntensity)
       overlay.setShowTaskLabel(req.settings.showTaskLabel)
+      ttsProvider.setVoice(req.settings.voiceId)
     })
   )
 

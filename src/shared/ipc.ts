@@ -287,18 +287,22 @@ export const SETTINGS_CHANNELS = {
 
 export type GlowIntensity = 'off' | 'subtle' | 'normal' | 'vivid'
 
+export type VoiceId = 'af_heart' | 'am_michael' | 'bf_emma' | 'bm_daniel'
+
 export interface AppSettings {
   reminderIntervalMin: number
   audioVolume: number
   glowIntensity: GlowIntensity
   showTaskLabel: boolean
+  voiceId: VoiceId
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   reminderIntervalMin: 5,
   audioVolume: 0.7,
   glowIntensity: 'normal',
-  showTaskLabel: true
+  showTaskLabel: true,
+  voiceId: 'af_heart'
 }
 
 // ─── Settings Request Types ─────────────────────────────────────────────────

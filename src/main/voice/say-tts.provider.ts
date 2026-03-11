@@ -18,6 +18,10 @@ export class SayTtsProvider implements ITtsProvider {
     })
   }
 
+  setVoice(_id: string): void {
+    // macOS say command uses system default voice; no-op
+  }
+
   cancel(): void {
     if (this.proc) {
       this.proc.kill('SIGTERM')

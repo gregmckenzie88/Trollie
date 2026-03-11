@@ -24,6 +24,10 @@ export class KokoroTtsProvider implements ITtsProvider {
     this.voice = voice
   }
 
+  setVoice(id: string): void {
+    this.voice = id
+  }
+
   /** Lazily loads the model on first speak() call. */
   private async ensureLoaded(): Promise<void> {
     if (this.tts) return

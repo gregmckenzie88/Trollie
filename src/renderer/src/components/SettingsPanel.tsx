@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import type { AppSettings, GlowIntensity } from '../../../shared/ipc'
+import type { AppSettings, GlowIntensity, VoiceId } from '../../../shared/ipc'
 import { Button } from './ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { cn } from '@renderer/lib/utils'
@@ -18,6 +18,13 @@ const REMINDER_OPTIONS: { value: string; label: string }[] = [
   { value: '5', label: 'Every 5 minutes' },
   { value: '10', label: 'Every 10 minutes' },
   { value: '15', label: 'Every 15 minutes' }
+]
+
+const VOICE_OPTIONS: { value: VoiceId; label: string }[] = [
+  { value: 'af_heart', label: 'Heart (American Female)' },
+  { value: 'am_michael', label: 'Michael (American Male)' },
+  { value: 'bf_emma', label: 'Emma (British Female)' },
+  { value: 'bm_daniel', label: 'Daniel (British Male)' }
 ]
 
 const GLOW_OPTIONS: { value: GlowIntensity; label: string }[] = [
@@ -72,6 +79,26 @@ export function SettingsPanel({
             </SelectTrigger>
             <SelectContent>
               {REMINDER_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Voice */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs text-muted-foreground">Voice</label>
+          <Select
+            value={settings.voiceId}
+            onValueChange={(v) => update({ voiceId: v as VoiceId })}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {VOICE_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                   {opt.label}
                 </SelectItem>

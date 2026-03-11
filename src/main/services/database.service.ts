@@ -21,7 +21,7 @@ import type {
   GlowIntensity
 } from '../../shared/ipc'
 import { DEFAULT_SETTINGS } from '../../shared/ipc'
-import type { Soundscape } from '../../shared/ipc'
+import type { Soundscape, VoiceId } from '../../shared/ipc'
 
 interface TrackRow {
   id: number
@@ -366,7 +366,8 @@ export class DatabaseService {
       showTaskLabel:
         map['showTaskLabel'] !== undefined
           ? map['showTaskLabel'] === 'true'
-          : DEFAULT_SETTINGS.showTaskLabel
+          : DEFAULT_SETTINGS.showTaskLabel,
+      voiceId: (map['voiceId'] as VoiceId) ?? DEFAULT_SETTINGS.voiceId
     }
   }
 
@@ -379,6 +380,7 @@ export class DatabaseService {
       upsert.run('audioVolume', String(settings.audioVolume))
       upsert.run('glowIntensity', settings.glowIntensity)
       upsert.run('showTaskLabel', String(settings.showTaskLabel))
+      upsert.run('voiceId', settings.voiceId)
     })
     save()
   }
