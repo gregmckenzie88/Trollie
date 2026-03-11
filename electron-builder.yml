@@ -16,6 +16,8 @@ extraResources:
     to: resources
     filter:
       - '**/*'
+  - from: THIRD_PARTY_LICENSES.txt
+    to: THIRD_PARTY_LICENSES.txt
 mac:
   target:
     - dmg

@@ -28,7 +28,10 @@
       "Bash(pnpm build:unpack:*)",
       "Bash(pnpm build:*)",
       "WebFetch(domain:www.npmjs.com)",
-      "Bash(pnpm typecheck:node 2>&1)"
+      "Bash(pnpm typecheck:node 2>&1)",
+      "Bash(find /Users/gregmckenzie/Desktop/repos/trolley -type f -name \"*.onnx\" -o -name \"*.bin\" -o -name \"*model*\" 2>/dev/null | head -30)",
+      "Bash(find /Users/gregmckenzie/Desktop/repos/trolley/resources -type f ! -path \"*/node_modules/*\" 2>/dev/null | head -50)",
+      "Bash(pnpm generate:licenses 2>&1)"
     ]
   }
 }

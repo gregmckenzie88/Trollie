@@ -1,7 +1,7 @@
 {
   "name": "trolley",
   "productName": "Trollie",
-  "version": "0.5.9",
+  "version": "0.5.12",
   "description": "Trollie — audio-guided focus sessions",
   "main": "./out/main/index.js",
   "author": {
@@ -10,17 +10,19 @@
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
-    "build": "pnpm download:models && pnpm typecheck && electron-vite build && electron-builder",
-    "build:mac": "pnpm typecheck && electron-vite build && electron-builder --mac",
-    "build:win": "pnpm typecheck && electron-vite build && electron-builder --win",
-    "build:linux": "pnpm typecheck && electron-vite build && electron-builder --linux",
-    "build:unpack": "electron-vite build && electron-builder --dir",
+    "prebuild": "pnpm download:models && pnpm generate:licenses && pnpm typecheck",
+    "build": "pnpm prebuild && electron-vite build && electron-builder",
+    "build:mac": "pnpm prebuild && electron-vite build && electron-builder --mac",
+    "build:win": "pnpm prebuild && electron-vite build && electron-builder --win",
+    "build:linux": "pnpm prebuild && electron-vite build && electron-builder --linux",
+    "build:unpack": "pnpm prebuild && electron-vite build && electron-builder --dir",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "lint": "eslint --cache .",
     "format": "prettier --write .",
     "download:models": "node scripts/download-models.mjs",
+    "generate:licenses": "node scripts/generate-licenses.mjs",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
@@ -54,6 +56,7 @@
     "eslint-plugin-react": "^7.37.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.0",
+    "license-checker": "^25.0.1",
     "prettier": "^3.3.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",

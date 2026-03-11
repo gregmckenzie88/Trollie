@@ -9,3 +9,4 @@ dist
 *.db-shm
 resources/license/private.pem
 resources/models/
+THIRD_PARTY_LICENSES.txt
