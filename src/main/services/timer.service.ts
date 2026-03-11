@@ -2,12 +2,19 @@ import { BrowserWindow } from 'electron'
 import { TIMER_CHANNELS } from '../../shared/ipc'
 import type { TimerStartRequest, TimerTickPayload, TimerCompletePayload } from '../../shared/ipc'
 
+export type TimerTickListener = (remainingSec: number) => void
+
 export class TimerService {
   private state: 'idle' | 'running' | 'paused' = 'idle'
   private intervalId: ReturnType<typeof setInterval> | null = null
   private durationSec = 0
   private elapsedSec = 0
   private window: BrowserWindow | null = null
+  private tickListeners: TimerTickListener[] = []
+
+  onTick(listener: TimerTickListener): void {
+    this.tickListeners.push(listener)
+  }
 
   setWindow(win: BrowserWindow): void {
     this.window = win
@@ -69,6 +76,10 @@ export class TimerService {
       durationSec: this.durationSec
     }
     this.window.webContents.send(TIMER_CHANNELS.TICK, payload)
+
+    for (const listener of this.tickListeners) {
+      listener(Math.max(0, remaining))
+    }
 
     if (remaining <= 0) {
       this.clearInterval()

@@ -188,7 +188,6 @@ export const VOICE_CHANNELS = {
   ABORT_LISTENING: 'voice:abortListening',
   START_REMINDERS: 'voice:startReminders',
   STOP_REMINDERS: 'voice:stopReminders',
-  UPDATE_REMINDER_CONTEXT: 'voice:updateReminderContext',
 
   // Main → Renderer (push via webContents.send)
   STT_STATE: 'voice:sttState',
@@ -230,12 +229,6 @@ export interface VoiceSpeakRequest {
 
 export interface VoiceStartRemindersRequest {
   taskName: string
-  remainingSec: number
-}
-
-export interface VoiceUpdateReminderContextRequest {
-  taskName: string
-  remainingSec: number
 }
 
 // ─── Timer Addition ──────────────────────────────────────────────────────────

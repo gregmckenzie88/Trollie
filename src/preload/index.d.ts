@@ -24,7 +24,6 @@ import type {
   TimerAddTimeRequest,
   VoiceSpeakRequest,
   VoiceStartRemindersRequest,
-  VoiceUpdateReminderContextRequest,
   VoiceSttStatePayload,
   VoiceTtsStatePayload,
   VoiceAnnouncementPayload,
@@ -72,7 +71,6 @@ export interface TrollieAPI {
     abortListening(): Promise<IpcResult<void>>
     startReminders(req: VoiceStartRemindersRequest): Promise<IpcResult<void>>
     stopReminders(): Promise<IpcResult<void>>
-    updateReminderContext(req: VoiceUpdateReminderContextRequest): Promise<IpcResult<void>>
     onSttState(cb: (payload: VoiceSttStatePayload) => void): () => void
     onTtsState(cb: (payload: VoiceTtsStatePayload) => void): () => void
     onCommandRecognized(cb: (command: VoiceCommand) => void): () => void

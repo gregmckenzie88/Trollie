@@ -117,6 +117,9 @@ app.whenReady().then(() => {
   registerOverlayHandlers(overlay)
   registerSettingsHandlers(db, voice, overlay)
 
+  // Wire timer ticks to voice service so reminders fire at exact minute boundaries
+  timer.onTick((remainingSec) => voice.handleTimerTick(remainingSec))
+
   // Apply persisted settings to services on startup
   const initialSettings = db.getSettings()
   voice.setReminderInterval(initialSettings.reminderIntervalMin)

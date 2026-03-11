@@ -65,20 +65,8 @@ function App(): React.JSX.Element {
     prevTaskIndex.current = playback.currentTaskIndex
     const minutesLeft = Math.ceil(task.durationSec / 60)
     window.api.voice.speak({ text: `${task.name}, ${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'}.` })
-    window.api.voice.startReminders({ taskName: task.name, remainingSec: task.durationSec })
+    window.api.voice.startReminders({ taskName: task.name })
   }, [playback.currentTaskIndex, playback.status, tasks])
-
-  // Keep reminder context current (update every 30 seconds to avoid IPC spam)
-  useEffect(() => {
-    if (playback.status !== 'playing') return
-    if (playback.remainingSec % 30 !== 0) return
-    const task = tasks[playback.currentTaskIndex]
-    if (!task) return
-    window.api.voice.updateReminderContext({
-      taskName: task.name,
-      remainingSec: playback.remainingSec
-    })
-  }, [playback.remainingSec, playback.status, playback.currentTaskIndex, tasks])
 
   // Announce buffer transition (skip "Next up" when manually skipping)
   useEffect(() => {
@@ -110,10 +98,7 @@ function App(): React.JSX.Element {
       // Restart reminders when resuming from paused
       const task = tasks[playback.currentTaskIndex]
       if (task) {
-        window.api.voice.startReminders({
-          taskName: task.name,
-          remainingSec: playback.remainingSec
-        })
+        window.api.voice.startReminders({ taskName: task.name })
       }
     }
   }, [playback.status]) // eslint-disable-line react-hooks/exhaustive-deps

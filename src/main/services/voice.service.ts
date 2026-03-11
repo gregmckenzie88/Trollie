@@ -16,13 +16,10 @@ export class VoiceService {
   private ttsQueue: string[] = []
   private ttsRunning = false
 
-  // Reminder scheduling
-  private reminderIntervalId: ReturnType<typeof setInterval> | null = null
+  // Reminder scheduling (tick-driven, no independent timer)
+  private remindersActive = false
   private currentTaskName = ''
-  private currentRemainingSec = 0
-
-  // Configurable reminder interval
-  private reminderIntervalMs = 5 * 60 * 1000
+  private reminderIntervalSec = 5 * 60
   private readonly REMINDER_CUTOFF_SEC = 90
 
   // STT state
@@ -69,42 +66,32 @@ export class VoiceService {
     this.emitTtsState('idle')
   }
 
-  // ─── Reminders ────────────────────────────────────────────────────────────
+  // ─── Reminders (tick-driven) ──────────────────────────────────────────────
 
-  startReminders(taskName: string, remainingSec: number): void {
-    this.stopReminders()
+  startReminders(taskName: string): void {
     this.currentTaskName = taskName
-    this.currentRemainingSec = remainingSec
-    this.reminderIntervalId = setInterval(() => {
-      // Stop reminders when task is nearly over to avoid announcing during transition
-      if (this.currentRemainingSec < this.REMINDER_CUTOFF_SEC) {
-        this.stopReminders()
-        return
-      }
-      const mins = Math.floor(this.currentRemainingSec / 60)
-      const plural = mins !== 1 ? 's' : ''
-      this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
-    }, this.reminderIntervalMs)
+    this.remindersActive = true
+  }
+
+  /** Called by TimerService on every tick. Fires reminder when remainingSec
+   *  lands exactly on a multiple of the configured interval. */
+  handleTimerTick(remainingSec: number): void {
+    if (!this.remindersActive) return
+    if (remainingSec < this.REMINDER_CUTOFF_SEC) return
+    if (remainingSec === 0) return
+    if (remainingSec % this.reminderIntervalSec !== 0) return
+
+    const mins = remainingSec / 60
+    const plural = mins !== 1 ? 's' : ''
+    this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
   }
 
   setReminderInterval(minutes: number): void {
-    this.reminderIntervalMs = minutes * 60 * 1000
-    // If reminders are actively running, restart them with the new interval
-    if (this.reminderIntervalId !== null) {
-      this.startReminders(this.currentTaskName, this.currentRemainingSec)
-    }
-  }
-
-  updateReminderContext(taskName: string, remainingSec: number): void {
-    this.currentTaskName = taskName
-    this.currentRemainingSec = remainingSec
+    this.reminderIntervalSec = minutes * 60
   }
 
   stopReminders(): void {
-    if (this.reminderIntervalId !== null) {
-      clearInterval(this.reminderIntervalId)
-      this.reminderIntervalId = null
-    }
+    this.remindersActive = false
   }
 
   // ─── STT / Push-to-Talk ───────────────────────────────────────────────────

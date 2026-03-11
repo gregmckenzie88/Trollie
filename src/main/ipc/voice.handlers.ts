@@ -1,11 +1,6 @@
 import { ipcMain } from 'electron'
 import { VOICE_CHANNELS } from '../../shared/ipc'
-import type {
-  IpcResult,
-  VoiceSpeakRequest,
-  VoiceStartRemindersRequest,
-  VoiceUpdateReminderContextRequest
-} from '../../shared/ipc'
+import type { IpcResult, VoiceSpeakRequest, VoiceStartRemindersRequest } from '../../shared/ipc'
 import type { VoiceService } from '../services/voice.service'
 
 function wrap(fn: () => void): IpcResult<void> {
@@ -29,12 +24,7 @@ export function registerVoiceHandlers(voice: VoiceService): void {
   )
   ipcMain.handle(VOICE_CHANNELS.ABORT_LISTENING, () => wrap(() => voice.abortListening()))
   ipcMain.handle(VOICE_CHANNELS.START_REMINDERS, (_, req: VoiceStartRemindersRequest) =>
-    wrap(() => voice.startReminders(req.taskName, req.remainingSec))
+    wrap(() => voice.startReminders(req.taskName))
   )
   ipcMain.handle(VOICE_CHANNELS.STOP_REMINDERS, () => wrap(() => voice.stopReminders()))
-  ipcMain.handle(
-    VOICE_CHANNELS.UPDATE_REMINDER_CONTEXT,
-    (_, req: VoiceUpdateReminderContextRequest) =>
-      wrap(() => voice.updateReminderContext(req.taskName, req.remainingSec))
-  )
 }

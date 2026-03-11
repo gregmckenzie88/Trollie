@@ -32,7 +32,6 @@ import type {
   TimerAddTimeRequest,
   VoiceSpeakRequest,
   VoiceStartRemindersRequest,
-  VoiceUpdateReminderContextRequest,
   VoiceSttStatePayload,
   VoiceTtsStatePayload,
   VoiceAnnouncementPayload,
@@ -110,8 +109,6 @@ const api = {
       ipcRenderer.invoke(VOICE_CHANNELS.START_REMINDERS, req),
     stopReminders: (): Promise<IpcResult<void>> =>
       ipcRenderer.invoke(VOICE_CHANNELS.STOP_REMINDERS),
-    updateReminderContext: (req: VoiceUpdateReminderContextRequest): Promise<IpcResult<void>> =>
-      ipcRenderer.invoke(VOICE_CHANNELS.UPDATE_REMINDER_CONTEXT, req),
     onSttState: (cb: (payload: VoiceSttStatePayload) => void): (() => void) => {
       const handler = (_: Electron.IpcRendererEvent, p: VoiceSttStatePayload): void => cb(p)
       ipcRenderer.on(VOICE_CHANNELS.STT_STATE, handler)
