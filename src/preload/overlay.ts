@@ -30,13 +30,12 @@ const overlayApi = {
   }
 }
 
-if (process.contextIsolated) {
-  try {
-    contextBridge.exposeInMainWorld('overlayApi', overlayApi)
-  } catch (error) {
-    console.error('[overlay preload]', error)
-  }
-} else {
-  // @ts-ignore
-  window.overlayApi = overlayApi
+if (!process.contextIsolated) {
+  throw new Error('Context isolation must be enabled for the overlay preload script')
+}
+
+try {
+  contextBridge.exposeInMainWorld('overlayApi', overlayApi)
+} catch (error) {
+  console.error('[overlay preload]', error)
 }
