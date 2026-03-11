@@ -1,7 +1,7 @@
 {
   "name": "trolley",
   "productName": "Trollie",
-  "version": "0.5.7",
+  "version": "0.5.9",
   "description": "Trollie — audio-guided focus sessions",
   "main": "./out/main/index.js",
   "author": {
@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
-    "build": "pnpm typecheck && electron-vite build && electron-builder",
+    "build": "pnpm download:models && pnpm typecheck && electron-vite build && electron-builder",
     "build:mac": "pnpm typecheck && electron-vite build && electron-builder --mac",
     "build:win": "pnpm typecheck && electron-vite build && electron-builder --win",
     "build:linux": "pnpm typecheck && electron-vite build && electron-builder --linux",
@@ -20,6 +20,7 @@
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "lint": "eslint --cache .",
     "format": "prettier --write .",
+    "download:models": "node scripts/download-models.mjs",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
@@ -28,9 +29,11 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
+    "@huggingface/transformers": "^3.8.1",
     "@radix-ui/react-select": "^2.2.6",
     "better-sqlite3": "^12.6.2",
     "clsx": "^2.1.1",
+    "kokoro-js": "^1.2.1",
     "lucide-react": "^0.575.0",
     "tailwind-merge": "^3.5.0"
   },
@@ -62,7 +65,8 @@
     "onlyBuiltDependencies": [
       "electron",
       "esbuild",
-      "better-sqlite3"
+      "better-sqlite3",
+      "onnxruntime-node"
     ]
   }
 }

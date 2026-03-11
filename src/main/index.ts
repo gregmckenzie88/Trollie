@@ -16,7 +16,7 @@ import { TimerService } from './services/timer.service'
 import { registerDbHandlers } from './ipc/db.handlers'
 import { registerTimerHandlers } from './ipc/timer.handlers'
 import { VoiceService } from './services/voice.service'
-import { SayTtsProvider } from './voice/say-tts.provider'
+import { KokoroTtsProvider } from './voice/kokoro-tts.provider'
 import { WhisperSttProvider } from './voice/whisper-stt.provider'
 import { registerVoiceHandlers } from './ipc/voice.handlers'
 import { OverlayService } from './services/overlay.service'
@@ -29,7 +29,7 @@ import { LICENSE_CHANNELS } from '../shared/ipc'
 let db: DatabaseService
 let mainWindow: BrowserWindow | null = null
 const timer = new TimerService()
-const ttsProvider = new SayTtsProvider()
+const ttsProvider = new KokoroTtsProvider()
 const sttProvider = new WhisperSttProvider(
   join(
     app.isPackaged ? process.resourcesPath : app.getAppPath(),
