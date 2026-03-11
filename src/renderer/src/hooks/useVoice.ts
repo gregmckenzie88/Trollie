@@ -28,6 +28,7 @@ export interface UseVoiceReturn {
 
 const DUCK_LEVEL = 0.15
 const DUCK_RAMP_SEC = 0.3
+const UNDUCK_SAFETY_TIMEOUT_MS = 30_000
 
 // ─── Hook ───────────────────────────────────────────────────────────────────
 
@@ -44,6 +45,9 @@ export function useVoice(callbacks: VoiceCallbacks): UseVoiceReturn {
     callbacksRef.current = callbacks
   }, [callbacks])
 
+  // Safety timeout ref to force-unduck if 'idle' event is lost
+  const unduckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   // Subscribe to push events from VoiceService
   useEffect(() => {
     const unsubStt = window.api.voice.onSttState((payload) => {
@@ -55,7 +59,17 @@ export function useVoice(callbacks: VoiceCallbacks): UseVoiceReturn {
       // Duck/unduck soundscape around TTS speech
       if (payload.state === 'speaking') {
         audioEngine.duck(DUCK_LEVEL, DUCK_RAMP_SEC)
+        // Safety: force unduck if idle event never arrives
+        if (unduckTimeoutRef.current) clearTimeout(unduckTimeoutRef.current)
+        unduckTimeoutRef.current = setTimeout(() => {
+          audioEngine.unduck(DUCK_RAMP_SEC)
+          unduckTimeoutRef.current = null
+        }, UNDUCK_SAFETY_TIMEOUT_MS)
       } else {
+        if (unduckTimeoutRef.current) {
+          clearTimeout(unduckTimeoutRef.current)
+          unduckTimeoutRef.current = null
+        }
         audioEngine.unduck(DUCK_RAMP_SEC)
       }
     })
@@ -93,6 +107,7 @@ export function useVoice(callbacks: VoiceCallbacks): UseVoiceReturn {
       unsubTts()
       unsubCommand()
       unsubAnnouncement()
+      if (unduckTimeoutRef.current) clearTimeout(unduckTimeoutRef.current)
     }
   }, [])
 

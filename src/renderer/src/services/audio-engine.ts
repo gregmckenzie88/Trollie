@@ -6,13 +6,14 @@ export class AudioEngine {
   private ctx: AudioContext | null = null
   private gainNode: GainNode | null = null
   private currentInstance: SoundscapeInstance | null = null
-  private preDuckLevel = 0.7
+  private userVolume = 0.7
+  private isDucked = false
 
   private ensureContext(): AudioContext {
     if (!this.ctx || this.ctx.state === 'closed') {
       this.ctx = new AudioContext()
       this.gainNode = this.ctx.createGain()
-      this.gainNode.gain.value = 0.7
+      this.gainNode.gain.value = this.userVolume
       this.gainNode.connect(this.ctx.destination)
     }
     if (this.ctx.state === 'suspended') {
@@ -29,7 +30,8 @@ export class AudioEngine {
     if (!factory) return
 
     this.gainNode!.gain.cancelScheduledValues(ctx.currentTime)
-    this.gainNode!.gain.setValueAtTime(0.7, ctx.currentTime)
+    this.gainNode!.gain.setValueAtTime(this.userVolume, ctx.currentTime)
+    this.isDucked = false
     this.currentInstance = factory(ctx, this.gainNode!)
     this.currentInstance.start()
   }
@@ -41,11 +43,12 @@ export class AudioEngine {
     this.gainNode.gain.linearRampToValueAtTime(0, this.ctx.currentTime + durationSec)
   }
 
-  fadeIn(durationSec: number, targetLevel = 0.7): void {
+  fadeIn(durationSec: number, targetLevel?: number): void {
     if (!this.gainNode || !this.ctx) return
+    const target = targetLevel ?? this.userVolume
     this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
     this.gainNode.gain.setValueAtTime(0, this.ctx.currentTime)
-    this.gainNode.gain.linearRampToValueAtTime(targetLevel, this.ctx.currentTime + durationSec)
+    this.gainNode.gain.linearRampToValueAtTime(target, this.ctx.currentTime + durationSec)
   }
 
   pause(): void {
@@ -65,18 +68,24 @@ export class AudioEngine {
       this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
       this.gainNode.gain.setValueAtTime(0, this.ctx.currentTime)
     }
+    this.isDucked = false
     this.stopCurrentInstance()
   }
 
   setVolume(level: number): void {
+    const clamped = Math.max(0, Math.min(1, level))
+    this.userVolume = clamped
     if (this.gainNode && this.ctx && this.ctx.state !== 'closed') {
-      this.gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, level)), this.ctx.currentTime, 0.1)
+      if (!this.isDucked) {
+        this.gainNode.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.1)
+      }
     }
   }
 
   duck(targetLevel: number, rampSec: number): void {
     if (!this.gainNode || !this.ctx) return
-    this.preDuckLevel = this.gainNode.gain.value
+    if (this.isDucked) return
+    this.isDucked = true
     this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
     this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, this.ctx.currentTime)
     this.gainNode.gain.linearRampToValueAtTime(targetLevel, this.ctx.currentTime + rampSec)
@@ -84,9 +93,11 @@ export class AudioEngine {
 
   unduck(rampSec: number): void {
     if (!this.gainNode || !this.ctx) return
+    if (!this.isDucked) return
+    this.isDucked = false
     this.gainNode.gain.cancelScheduledValues(this.ctx.currentTime)
     this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, this.ctx.currentTime)
-    this.gainNode.gain.linearRampToValueAtTime(this.preDuckLevel, this.ctx.currentTime + rampSec)
+    this.gainNode.gain.linearRampToValueAtTime(this.userVolume, this.ctx.currentTime + rampSec)
   }
 
   playTone(freq = 440, durationSec = 2): void {
