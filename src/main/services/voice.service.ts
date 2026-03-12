@@ -22,6 +22,30 @@ export class VoiceService {
   private reminderIntervalSec = 5 * 60
   private readonly REMINDER_CUTOFF_SEC = 90
 
+  // Reminder message templates — {taskName} and {minutesLeft} are replaced at runtime
+  private static readonly REMINDER_TEMPLATES = [
+    '{taskName} — {minutesLeft} remaining.',
+    '{minutesLeft} left on {taskName}.',
+    '{taskName} in progress. {minutesLeft} left.',
+    '{minutesLeft} remaining — {taskName}.',
+    'Current task: {taskName}. {minutesLeft} left.',
+    '{taskName} — {minutesLeft} to go.',
+    '{minutesLeft} left on {taskName}.',
+    '{taskName}: {minutesLeft} remaining.',
+    'Still on {taskName}. {minutesLeft} left.',
+    '{minutesLeft} remain for {taskName}.',
+    '{taskName} — {minutesLeft} to go.',
+    'Time check: {taskName}, {minutesLeft} left.',
+    '{taskName} has {minutesLeft} remaining.',
+    '{minutesLeft} — {taskName}.',
+    'Reminder: {taskName}, {minutesLeft} remaining.',
+    '{taskName}. {minutesLeft} left.',
+    '{minutesLeft} remaining on {taskName}.',
+    '{taskName} — {minutesLeft} remaining.',
+    'On {taskName}. {minutesLeft} to go.',
+    '{taskName}, {minutesLeft} left.',
+  ]
+
   // STT state
   private sttState: SttLifecycle = 'idle'
   private readonly PTT_MAX_DURATION_MS = 8000
@@ -82,8 +106,13 @@ export class VoiceService {
     if (remainingSec % this.reminderIntervalSec !== 0) return
 
     const mins = remainingSec / 60
-    const plural = mins !== 1 ? 's' : ''
-    this.speak(`You're working on ${this.currentTaskName}. ${mins} minute${plural} remaining.`)
+    const minuteWord = mins === 1 ? 'minute' : 'minutes'
+    const minutesLeft = `${mins} ${minuteWord}`
+    const template =
+      VoiceService.REMINDER_TEMPLATES[
+        Math.floor(Math.random() * VoiceService.REMINDER_TEMPLATES.length)
+      ]
+    this.speak(template.replace(/\{taskName\}/g, this.currentTaskName).replace(/\{minutesLeft\}/g, minutesLeft))
   }
 
   setReminderInterval(minutes: number): void {
