@@ -9,6 +9,9 @@ files:
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!**/node_modules/onnxruntime-node/bin/napi-v3/linux/**'
+  - '!**/node_modules/onnxruntime-node/bin/napi-v3/win32/**'
+  - '!**/node_modules/onnxruntime-web/**'
 asarUnpack:
   - resources/**
 extraResources:

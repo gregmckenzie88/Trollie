@@ -4,7 +4,7 @@
  * Generates THIRD_PARTY_LICENSES.txt for bundling with the app.
  *
  * Collects licenses from npm production dependencies via license-checker,
- * then appends manual entries for bundled AI models (Kokoro, Whisper, Qwen).
+ * then appends manual entries for bundled AI models (Kokoro, Whisper).
  */
 
 import { init } from 'license-checker'
@@ -84,24 +84,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`
-  },
-  {
-    name: 'Qwen2.5-0.5B-Instruct',
-    version: '0.5B',
-    url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct',
-    license: 'Apache-2.0',
-    copyright: 'Copyright (c) 2024 Alibaba Cloud',
-    text: `Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.`
   }
 ]
 

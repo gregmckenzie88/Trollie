@@ -1,7 +1,7 @@
 {
   "name": "trolley",
   "productName": "Trollie",
-  "version": "0.5.12",
+  "version": "0.5.15",
   "description": "Trollie — audio-guided focus sessions",
   "main": "./out/main/index.js",
   "author": {
@@ -69,7 +69,11 @@
       "electron",
       "esbuild",
       "better-sqlite3",
-      "onnxruntime-node"
-    ]
+      "onnxruntime-node",
+      "sharp"
+    ],
+    "overrides": {
+      "onnxruntime-web": "npm:empty-npm-package@1.0.0"
+    }
   }
 }
