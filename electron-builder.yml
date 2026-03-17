@@ -27,13 +27,16 @@ mac:
     - zip
   icon: resources/icon.png
   category: public.app-category.productivity
+  identity: "Greg McKenzie (GK3XHG9Z6H)"
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
+  hardenedRuntime: true
+  gatekeeperAssess: false
   extendInfo:
     NSMicrophoneUsageDescription: Trollie uses the microphone for hands-free voice commands.
     NSDocumentsFolderUsageDescription: Trollie stores session data in your Documents folder.
-  identity: null
   notarize: false
+afterSign: scripts/notarize.js
 win:
   target:
     - nsis
