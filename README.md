@@ -4,8 +4,6 @@ Trollie is a desktop app for audio-guided focus sessions. You build a **track**:
 
 All speech synthesis and speech recognition run **locally on your machine**. Trollie never sends audio or task data to the cloud.
 
-> The repository and npm package are named `trolley`; the product name is **Trollie**.
-
 ---
 
 ## Features
